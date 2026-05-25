@@ -1339,6 +1339,7 @@ function tradeStockHTML(){
     <button class="opt-pill sq ${t.settle==='券'?'on':''}" data-st="券">券</button>`}
     <button class="opt-pill flex" id="t-ordtype">${t.ordType}<span class="cc">▾</span></button>
   </div>
+  ${quotaBarHTML()}
   <div class="stepper">
     <button class="pm" data-q="-1">－</button>
     <div class="val">${t.qty}</div>
@@ -1346,7 +1347,6 @@ function tradeStockHTML(){
   </div>
   <div class="kv-mini">庫存：現(-)　資(-)　券(-)</div>
   <div class="cost-row"><span>交易單位 1000 股</span><span>預估成本：<b>${nf(estCost)}</b></span></div>
-  ${quotaBarHTML()}
   <div class="stepper price">
     <button class="pm" data-p="-0.1">－</button>
     <div class="val">${t.price}</div>
@@ -1424,12 +1424,12 @@ function tradeFutureHTML(){
     <button class="opt-pill ${t.futOpen==='day'?'on':''}" data-fo="day">當沖</button>
     <button class="opt-pill flex" id="tf-type">${t.futType}<span class="cc">▾</span></button>
   </div>
+  ${quotaBarHTML()}
   <div class="stepper">
     <button class="pm" data-fq="-1">－</button><div class="val">${t.futQty}</div><button class="pm" data-fq="1">＋</button>
   </div>
   <div class="kv-mini">未平倉：(-)</div>
   <div class="cost-row" style="padding-top:14px"><span></span><span>預估保證金：<b>${nf(526000*t.futQty)}</b></span></div>
-  ${quotaBarHTML()}
   <div class="stepper price">
     <button class="pm" data-fp="-1">－</button><div class="val">${t.futPrice}</div><button class="pm" data-fp="1">＋</button>
   </div>
