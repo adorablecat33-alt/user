@@ -1097,6 +1097,7 @@ function goSymbol(code, name, kind){
   pushHistory({n:name, code});
   TRADE.symbol = code;
   TRADE.symbolName = name;
+  TRADE.flash=false; // 一律走一般下單
   STATE.tab='trade';
   STATE.market = (kind==='future' || code.includes('*') || /^(TXF|MXF|FI)/.test(code)) ? 'future' : 'stock';
   render();
@@ -1806,6 +1807,7 @@ function renderInventory(b){
 }
 function goSymbolInv(code,name,kind){
   TRADE.symbol=code; TRADE.symbolName=name;
+  TRADE.flash=false; // 由庫存點入一律走一般下單，非閃電下單
   STATE.tab='trade'; STATE.market = kind==='future'?'future':'stock';
   render();
 }
