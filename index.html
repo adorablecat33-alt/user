@@ -1,0 +1,2530 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>龍英投資 · 交易員用戶端（展示版）</title>
+<style>
+:root{
+  /* 券商交易風 */
+  --bg:#000000;
+  --panel:#121212;
+  --panel-2:#1c1c1e;
+  --panel-3:#2a2a2c;
+  --line:#2e2e30;
+  --txt:#f2f2f2;
+  --txt-dim:#9a9a9e;
+  --txt-mute:#6b6b70;
+  --up:#e23a4e;      /* 漲：紅 */
+  --up-soft:#3a1318;
+  --down:#13b074;    /* 跌：綠 */
+  --down-soft:#0d2b21;
+  --navbar:#f5c245;  /* 頂部黃色導覽 */
+  --navbar-2:#e8b639;
+  /* 強調色：沿用券商頂部黃（取代原金色奢華） */
+  --gold:#f5c245;
+  --gold-soft:#e3b733;
+  --gold-deep:#8a6d1f;
+  --gold-bg-1:#141308;
+  --gold-bg-2:#000000;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:#000;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",ui-sans-serif,system-ui,sans-serif;
+  color:var(--txt);
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input{font-family:inherit;}
+.phone{
+  max-width:430px;margin:0 auto;height:100vh;height:100dvh;background:var(--bg);
+  position:relative;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 0 60px rgba(0,0,0,.6);
+}
+::-webkit-scrollbar{width:0;height:0;}
+.screen{display:flex;flex-direction:column;height:100vh;height:100dvh;}
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.hidden{display:none !important;}
+
+/* ============ 登入（券商風） ============ */
+.login-screen{
+  min-height:100%;height:100%;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:
+    radial-gradient(120% 70% at 50% -8%, rgba(245,194,69,.10), transparent 55%),
+    linear-gradient(180deg,#141308,#000 60%);
+  position:relative;
+}
+.login-inner{position:relative;z-index:1;padding:0 26px 28px;display:flex;flex-direction:column;flex:1;}
+.lbrand{text-align:center;padding-top:56px;}
+.lbrand h1{
+  margin:0;font-size:46px;letter-spacing:8px;font-weight:800;color:var(--navbar);
+  font-family:"PingFang TC","Microsoft JhengHei",sans-serif;text-shadow:0 2px 16px rgba(245,194,69,.2);
+}
+.lbrand .en{margin-top:9px;font-size:13px;letter-spacing:6px;color:#8a7a3a;font-weight:600;}
+.lrule{width:60px;height:2px;margin:16px auto 0;background:linear-gradient(90deg,transparent,var(--navbar),transparent);}
+.lsub{text-align:center;color:#8a8a8a;letter-spacing:4px;font-size:13px;margin:32px 0 22px;font-weight:600;}
+.lfield{
+  width:100%;height:60px;border-radius:12px;margin-bottom:14px;
+  background:#141414;border:1px solid #2a2a2c;display:flex;align-items:center;padding:0 18px;
+}
+.lfield input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:17px;}
+.lfield input::placeholder{color:#5a5a5e;}
+.lfield .pre{color:var(--navbar);font-weight:700;margin-right:8px;font-size:17px;}
+.leye{color:#9a9a9e;font-size:20px;padding:6px;}
+.lrow{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 18px;}
+.lchecks{display:flex;gap:18px;}
+.lchk{display:flex;align-items:center;gap:7px;color:#cfcfcf;font-size:14px;}
+.lchk .lbox{
+  width:21px;height:21px;border-radius:5px;border:1.5px solid var(--navbar);
+  display:flex;align-items:center;justify-content:center;color:#1a1500;font-weight:900;font-size:13px;background:var(--navbar);
+}
+.lchk .lbox.off{background:transparent;color:transparent;}
+.llink{color:#8a8a8a;font-size:14px;}
+.lbtn{
+  width:100%;height:58px;border-radius:12px;font-size:19px;letter-spacing:6px;font-weight:800;color:#1a1500;
+  background:linear-gradient(180deg,#f5cf5e,#e3b733);box-shadow:0 6px 18px rgba(227,183,51,.2);
+}
+.lbtn:active{transform:scale(.99);}
+.lbtn.ghost{background:transparent;color:var(--navbar);border:1px solid #4a4012;box-shadow:none;letter-spacing:3px;font-size:17px;}
+.ldiv{display:flex;align-items:center;gap:14px;color:#6b6b70;font-size:13px;margin:22px 0 16px;}
+.ldiv::before,.ldiv::after{content:"";flex:1;height:1px;background:#2a2a2c;}
+.lcontact{text-align:center;color:#6b6b70;font-size:14px;margin-top:auto;padding-top:24px;}
+.lcontact b{color:var(--navbar);}
+/* demo 身分選擇器 */
+.demo-pick{margin-top:24px;border:1px dashed #3a3a1a;border-radius:14px;padding:14px;background:rgba(245,194,69,.03);}
+.demo-pick-h{color:#cdbd86;font-size:13px;font-weight:700;margin-bottom:10px;}
+.demo-roles{display:flex;gap:8px;}
+.drole{flex:1;border:1px solid #2a2a2c;border-radius:10px;padding:10px 8px;background:#101010;text-align:left;}
+.drole .t{font-size:13px;font-weight:700;color:#ddd;}
+.drole .d{font-size:10px;color:#7a7a7e;margin-top:3px;line-height:1.4;}
+.drole.on{border-color:var(--navbar);background:rgba(245,194,69,.08);}
+.drole.on .t{color:var(--navbar);}
+/* OTP 步驟（券商風） */
+.step-tag{color:var(--navbar);letter-spacing:3px;font-size:13px;font-weight:700;margin-top:28px;}
+.step-title{font-size:28px;font-weight:800;margin:8px 0 12px;color:#fff;}
+.step-desc{color:#9a9a9e;font-size:15px;line-height:1.7;margin-bottom:20px;}
+.lnote{border-radius:12px;background:#141414;border:1px solid #2a2a2c;padding:15px;display:flex;gap:12px;color:#cfcfcf;font-size:14px;line-height:1.6;margin-bottom:22px;}
+.lnote .i{flex-shrink:0;width:24px;height:24px;border-radius:6px;background:#2d6cdf;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-style:italic;}
+.llabel{color:#9a9a9e;font-size:14px;margin-bottom:8px;}
+.lotp-row{display:flex;gap:9px;margin-bottom:8px;}
+.lotp-cell{flex:1;height:60px;border-radius:11px;background:#141414;border:1px solid #2a2a2c;text-align:center;color:#fff;font-size:24px;font-weight:700;outline:none;}
+.lotp-cell:focus{border-color:var(--navbar);background:rgba(245,194,69,.06);}
+.lresend{text-align:center;color:#8a8a8a;font-size:14px;margin:14px 0 20px;}
+.lresend b{color:var(--navbar);}
+
+/* ============ 券商交易風 ============ */
+/* 頂部黃色主導覽 */
+.topnav{
+  display:flex;align-items:center;gap:0;background:linear-gradient(180deg,var(--navbar),var(--navbar-2));
+  padding:13px 6px 12px;position:sticky;top:0;z-index:30;flex-shrink:0;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+.topnav .navitem{
+  flex:1;text-align:center;font-size:14px;font-weight:700;color:#7a6410;padding:3px 0;letter-spacing:0;
+}
+.topnav .navitem.active{color:#1a1500;font-weight:800;position:relative;}
+.topnav .navitem.active::after{
+  content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-9px;
+  width:20px;height:3px;border-radius:2px;background:#1a1500;
+}
+.topnav .back{color:#3a2e00;font-size:22px;font-weight:800;padding:0 8px 0 4px;}
+.topnav .nav-title{flex:1;text-align:center;font-size:18px;font-weight:800;color:#1a1500;padding-right:30px;}
+/* 證券/期貨 切換 */
+.mkt-tabs{display:flex;gap:0;padding:10px 10px 8px;background:#000;}
+.mkt-tab{
+  flex:1;height:46px;border:1px solid #3a3a1a;font-size:18px;font-weight:700;color:#8a8a8a;
+  display:flex;align-items:center;justify-content:center;background:#0b0b0b;
+}
+.mkt-tab:first-child{border-radius:8px 0 0 8px;}
+.mkt-tab:last-child{border-radius:0 8px 8px 0;}
+.mkt-tab.active{background:linear-gradient(180deg,#f3d56b,#e3bf3f);color:#1a1500;border-color:#caa84a;}
+.mkt-tab.locked{opacity:.4;color:#666;}
+/* 帳號列 */
+.acct-row{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;background:#000;color:#dcdcdc;font-size:16px;
+}
+.acct-row.clickable{background:#0c0c0c;}
+.acct-row.clickable:active{background:#161616;}
+.acct-row .badge{width:30px;height:30px;border:1px solid #555;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#bbb;}
+.acct-row .caret{margin-left:auto;color:var(--navbar);font-size:14px;}
+/* 下拉選擇帳號（sheet 內） */
+.opt-pick{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.opt-pick-row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;border:1px solid #2a2a2c;background:#0d0d0d;text-align:left;}
+.opt-pick-row.on{border-color:var(--navbar);background:rgba(245,194,69,.08);}
+.opt-badge{width:34px;height:34px;border-radius:9px;background:#1c1c1e;border:1px solid #3a3a3c;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#ddd;flex-shrink:0;}
+.opt-pick-row.on .opt-badge{background:var(--navbar);color:#1a1500;border-color:var(--navbar);}
+.opt-meta{flex:1;display:flex;flex-direction:column;}
+.opt-name{font-size:16px;font-weight:700;color:#fff;}
+.opt-note{font-size:12px;color:#8a8a8a;margin-top:3px;}
+.opt-check{color:var(--navbar);font-size:18px;font-weight:900;width:20px;text-align:right;}
+.risk-line{padding:6px 14px 4px;color:#9a9a9e;font-size:13px;background:#000;}
+.risk-line b{color:#cdbd86;}
+/* 商品輸入框 */
+.symbol-box{
+  margin:6px 14px 10px;height:54px;background:#161616;border-radius:9px;
+  display:flex;align-items:center;padding:0 14px;gap:10px;border:1px solid #262626;
+}
+.symbol-box input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:20px;font-weight:700;}
+.symbol-box input::placeholder{color:#555;font-weight:400;}
+.symbol-box .sicon{width:36px;height:36px;border-radius:8px;background:#2a2a2c;display:flex;align-items:center;justify-content:center;color:#9a9a9e;}
+.symbol-box .clr{color:#777;font-size:18px;}
+/* 自動完成清單 */
+.ac-list{margin:-6px 14px 6px;background:#1a1a1c;border-radius:10px;overflow:hidden;border:1px solid #2a2a2c;}
+.ac-item{display:flex;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #242426;font-size:18px;color:#eee;}
+.ac-item:last-child{border:none;}
+.ac-item .code{color:#9a9a9e;font-weight:600;}
+.ac-item:active{background:#242426;}
+/* 買賣按鈕 */
+.bs-row{display:flex;gap:8px;padding:0 14px 8px;background:#000;}
+.bs-btn{flex:1;height:50px;border-radius:9px;font-size:19px;font-weight:800;border:1px solid #2c2c2c;background:#101010;color:#cfcfcf;display:flex;align-items:center;justify-content:center;}
+.bs-btn.buy.on{background:var(--up);color:#fff;border-color:var(--up);}
+.bs-btn.sell.on{background:var(--down);color:#fff;border-color:var(--down);}
+.bs-btn.dayt.on{background:#2a2a2c;color:#fff;border-color:#555;}
+/* 選項列 */
+.opt-row{display:flex;gap:8px;padding:0 14px 8px;background:#000;}
+.opt-pill{height:46px;border-radius:9px;border:1px solid #2c2c2c;background:#101010;color:#cfcfcf;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px;}
+.opt-pill.sq{width:56px;flex:none;}
+.opt-pill.on{border-color:var(--gold);color:var(--gold);}
+.opt-pill.flex{flex:1;}
+.opt-pill .cc{margin-left:auto;color:#777;font-size:13px;}
+/* 數量 stepper */
+.stepper{display:flex;align-items:center;background:#161616;border-radius:9px;margin:0 14px 6px;height:54px;border:1px solid #262626;}
+.stepper .pm{width:60px;height:100%;font-size:28px;color:#cfcfcf;display:flex;align-items:center;justify-content:center;}
+.stepper .val{flex:1;text-align:center;font-size:22px;font-weight:800;color:#fff;}
+.stepper.price .val{font-size:24px;}
+.kv-mini{padding:2px 14px;color:#e0903a;font-size:13px;background:#000;}
+.cost-row{display:flex;justify-content:space-between;padding:8px 14px 4px;background:#000;color:#9a9a9e;font-size:14px;}
+.cost-row b{color:#ddd;}
+/* A 可用額度控管 */
+.quota-box{margin:8px 14px 4px;padding:12px 14px;border-radius:11px;background:#0f1115;border:1px solid #233044;}
+.quota-box.over{background:#1a0e10;border-color:rgba(226,58,78,.5);}
+.quota-line{display:flex;justify-content:space-between;align-items:center;}
+.quota-line.sub{margin-top:4px;}
+.ql-k{font-size:13px;color:#8a9bb0;}
+.quota-line.sub .ql-k{color:#8a8a8a;}
+.ql-v{font-size:16px;font-weight:800;color:#cfe0f5;}
+.quota-line.sub .ql-v{font-size:15px;color:#ddd;}
+.quota-bar{height:6px;border-radius:4px;background:#1c2533;margin:9px 0 7px;overflow:hidden;}
+.quota-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#3d7bd6,#5b9bf0);}
+.quota-fill.over{background:var(--up);}
+.quota-foot{font-size:12px;font-weight:700;}
+.quota-formula{font-size:10.5px;color:#5f6b7a;margin-top:6px;line-height:1.4;}
+/* 價格快捷 */
+.pricetag-row{display:flex;gap:8px;padding:0 14px 8px;background:#000;}
+.ptag{flex:1;height:48px;border:1px solid #2c2c2c;border-radius:9px;background:#101010;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#cfcfcf;}
+.ptag.up{color:var(--up);}
+.ptag.down{color:var(--down);}
+.ptag.flash{color:var(--gold);border-color:#3a3010;background:#161205;gap:4px;}
+/* 即時成交 / 五檔 */
+.tick-row{display:flex;align-items:center;padding:13px 14px;background:#0d0d0d;border-top:1px solid #1c1c1c;font-size:16px;}
+.tick-row .tm{color:#8a8a8a;width:84px;}
+.tick-row .tp{background:var(--up);color:#fff;font-weight:700;padding:3px 12px;border-radius:5px;margin-right:auto;}
+.tick-row .td{color:var(--up);font-weight:700;margin-right:18px;}
+.tick-row .tv{color:var(--up);width:40px;text-align:right;}
+.depth{display:flex;padding:10px 14px;gap:8px;background:#000;}
+.depth .col{flex:1;display:flex;flex-direction:column;gap:6px;}
+.depth .d-cell{display:flex;height:44px;border-radius:6px;overflow:hidden;}
+.depth .d-cell .q{width:55%;display:flex;align-items:center;padding-left:10px;font-weight:700;color:#fff;font-size:15px;}
+.depth .d-cell .p{flex:1;display:flex;align-items:center;justify-content:center;background:#0c0c0c;font-weight:700;font-size:16px;}
+.depth .buy .q{background:var(--up);}
+.depth .buy .p{color:var(--up);}
+.depth .sell .q{background:var(--down);justify-content:flex-end;padding-right:10px;}
+.depth .sell .p{color:var(--down);}
+.provider{text-align:center;color:#6b6b70;font-size:12px;padding:10px;background:#000;}
+/* 底部送單列 */
+.submit-bar{display:flex;gap:0;border-top:1px solid #1c1c1c;background:#000;}
+.submit-bar button{flex:1;height:62px;font-size:20px;font-weight:800;}
+.submit-bar .clear{background:#0c0c0c;color:#eee;border-right:1px solid #1c1c1c;}
+.submit-bar .go.buy{background:var(--up);color:#fff;}
+.submit-bar .go.sell{background:var(--down);color:#fff;}
+
+/* 期貨買賣 */
+.bs2-row{display:flex;gap:8px;padding:8px 14px;background:#000;}
+.bs2-row .bs-btn{height:54px;}
+/* 期貨倉別 */
+.fut-opt{display:flex;gap:8px;padding:0 14px 8px;background:#000;}
+.fut-opt .opt-pill{flex:1;}
+
+/* 閃電下單表頭 */
+.flash-head{background:#000;padding:8px 0 4px;}
+.flash-title{display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:22px;font-weight:800;position:relative;padding:8px 14px 2px;}
+.flash-title .ic{position:absolute;color:#7fd4d4;font-size:20px;}
+.flash-title .ic.l1{left:14px;}.flash-title .ic.l2{left:54px;}
+.flash-title .ic.r1{right:54px;}.flash-title .ic.r2{right:14px;}
+.flash-note{text-align:center;color:#e0b03a;font-size:13px;padding:4px 14px 8px;}
+.flash-stat{display:flex;justify-content:space-between;padding:8px 14px;color:#9a9a9e;font-size:14px;background:#000;}
+.flash-stat .g{color:var(--down);font-weight:700;}
+.flash-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr 1fr;background:#000;}
+.fg-head{display:contents;}
+.fg-head>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;color:#fff;font-size:14px;font-weight:700;}
+.fg-head .x{width:30px;height:30px;border:1px solid #fff;border-radius:6px;display:flex;align-items:center;justify-content:center;}
+.fg-head .col-up{background:var(--up);}
+.fg-head .col-dn{background:var(--down);}
+.fg-row{display:contents;}
+.fg-row>div{height:54px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;border-bottom:1px solid rgba(0,0,0,.4);}
+.fg-bidbg{background:#3a0f16;}
+.fg-buyq{background:var(--up);color:#fff;}
+.fg-mid{background:#0a0a0a;}
+.fg-mid.upc{color:var(--up);}
+.fg-mid.dnc{color:var(--down);}
+.fg-mid.cur{outline:2px solid #fff;outline-offset:-3px;border-radius:4px;}
+.fg-sellq{background:var(--down);color:#fff;}
+.fg-askbg{background:#0e3326;}
+.flash-foot{display:flex;gap:8px;padding:10px 14px;background:#000;border-top:1px solid #1c1c1c;}
+.flash-foot .ff{flex:1;height:46px;border:1px solid #2c2c2c;border-radius:8px;background:#101010;color:#ddd;display:flex;align-items:center;justify-content:center;font-size:15px;gap:6px;}
+.flash-foot .ff.step{flex:1.4;}
+
+/* 委託 / 成交 子頁頭 */
+.subhead{display:flex;gap:8px;padding:10px 14px;background:#000;}
+.subhead .sh{flex:1;height:48px;border:1px solid #2c2c2c;border-radius:9px;background:#0c0c0c;color:#9a9a9e;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.subhead .sh.on{border-color:#3d7bd6;color:#5b9bf0;}
+.ts-row{display:flex;justify-content:space-between;padding:10px 14px 4px;color:#8a8a8a;font-size:14px;background:#000;}
+.list-head{display:flex;padding:12px 14px;color:#8a8a8a;font-size:14px;background:#141416;}
+.list-head .clear-all{color:#5b9bf0;font-weight:700;margin-right:14px;}
+/* 委託列 */
+.order-item{display:flex;align-items:center;padding:14px;border-bottom:1px solid #1c1c1c;background:#000;}
+.order-item .trash{width:40px;color:#7fd4d4;font-size:20px;}
+.order-item .oi-main{flex:1;}
+.order-item .oi-name{font-size:18px;font-weight:700;color:#fff;}
+.order-item .oi-type{font-size:14px;color:var(--up);font-weight:700;margin-top:3px;}
+.order-item .oi-qty{text-align:right;width:90px;font-size:15px;color:#bbb;}
+.order-item .oi-qty .hl{color:#5b9bf0;font-weight:700;}
+.order-item .oi-price{text-align:right;width:90px;font-size:18px;font-weight:700;color:#5b9bf0;}
+.order-item .oi-caret{width:26px;text-align:right;color:#777;}
+/* 成交列 */
+.deal-item{padding:0;border-bottom:1px solid #1c1c1c;background:#000;}
+.deal-top{display:flex;align-items:center;padding:14px;}
+.deal-top .d-name{flex:1;}
+.deal-top .d-name .nm{font-size:18px;font-weight:700;color:#fff;}
+.deal-top .d-name .ty{font-size:14px;font-weight:700;margin-top:3px;}
+.deal-top .d-name .ty.buy{color:var(--up);}
+.deal-top .d-name .ty.sell{color:var(--down);}
+.deal-top .d-price{text-align:right;width:110px;}
+.deal-top .d-price .a{font-size:18px;font-weight:700;color:#fff;}
+.deal-top .d-price .b{font-size:14px;color:var(--down);}
+.deal-top .d-qty{width:64px;text-align:right;font-size:16px;color:#ddd;}
+.deal-top .d-caret{width:26px;text-align:right;color:#777;}
+.deal-detail{background:#141416;padding:12px 14px;color:#8a8a8a;font-size:14px;line-height:1.8;}
+
+/* 自選股 */
+.up-c{color:var(--up);} .down-c{color:var(--down);} .flat-c{color:#9a9a9e;}
+/* 三塊並排切換 */
+.wtabs{display:flex;gap:8px;padding:10px 12px;background:#000;}
+.wtab{height:46px;border-radius:10px;border:1px solid #2a2a2c;background:#101010;color:#9a9a9e;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;}
+.wtab[data-w]{flex:1.2;}
+.wtab.on{background:rgba(245,194,69,.1);border-color:var(--navbar);color:var(--navbar);}
+/* 第三塊：直接輸入的搜尋框 */
+.wtab.wsearch{flex:0.85;padding:0 8px;justify-content:flex-start;gap:6px;min-width:0;}
+.wtab.wsearch .sicon{font-size:15px;color:#9a9a9e;flex-shrink:0;}
+.wtab.wsearch input{flex:1;min-width:0;background:none;border:none;outline:none;color:#fff;font-size:15px;font-weight:600;}
+.wtab.wsearch input::placeholder{color:#6b6b70;font-weight:400;}
+.wtab.wsearch.on{background:rgba(245,194,69,.08);border-color:var(--navbar);}
+.wtab.wsearch.on .sicon{color:var(--navbar);}
+.wtab.wsearch .clr{color:#888;font-size:15px;flex-shrink:0;padding:2px;}
+/* 庫存 */
+.inv-group{padding:12px 14px 6px;color:#8a8a8a;font-size:13px;background:#0d0d0d;font-weight:700;}
+.inv-row{display:flex;align-items:center;padding:14px 14px;border-bottom:1px solid #161616;background:#000;}
+.inv-l{flex:1;}
+.inv-n{font-size:18px;font-weight:700;color:#fff;}
+.inv-sub{font-size:12px;color:#8a8a8a;margin-top:4px;}
+.inv-r{text-align:right;}
+.inv-px{font-size:19px;font-weight:700;}
+.inv-pnl{font-size:14px;font-weight:700;margin-top:3px;}
+.inv-note{padding:14px;color:#6b6b70;font-size:12px;text-align:center;}
+/* 搜尋歷史 / 搜尋結果 */
+.hist-hint{padding:10px 14px;color:#8a8a8a;font-size:13px;background:#0d0d0d;}
+.swipe-wrap{position:relative;overflow:hidden;background:var(--up);}
+.swipe-del{position:absolute;top:0;right:0;bottom:0;width:88px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;background:var(--up);}
+.hist-row{display:flex;align-items:center;padding:15px 14px;border-bottom:1px solid #161616;background:#000;position:relative;z-index:1;will-change:transform;}
+.hist-l{flex:1;}
+.hist-n{font-size:18px;font-weight:700;color:#fff;}
+.hist-c{font-size:12px;color:#8a8a8a;margin-top:4px;}
+.hist-q{text-align:right;margin-right:12px;}
+.hist-px{font-size:18px;font-weight:700;}
+.hist-pct{font-size:13px;font-weight:700;margin-top:2px;}
+.hist-go{color:#666;font-size:18px;width:14px;text-align:right;}
+/* 搜尋框 */
+.search-box{margin:12px 14px;height:50px;background:#161616;border:1px solid #2a2a2c;border-radius:11px;display:flex;align-items:center;padding:0 14px;gap:10px;}
+.search-box .sicon{color:#9a9a9e;font-size:18px;}
+.search-box input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:17px;}
+.search-box input::placeholder{color:#5a5a5e;}
+.search-box .clr{color:#777;font-size:18px;}
+
+/* 帳務 */
+.acct-screen{background:linear-gradient(180deg,#0d0d0d,#000 200px);min-height:100%;}
+.acct-hero{padding:18px 16px 8px;}
+.acct-hero .ttl{color:var(--gold);font-size:13px;letter-spacing:3px;font-weight:700;}
+.acct-hero .who{display:flex;align-items:center;gap:10px;margin-top:6px;}
+.acct-hero .who .nm{font-size:24px;font-weight:800;color:#f4ecd0;}
+.acct-hero .who .ids{display:flex;gap:6px;}
+.idtag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;}
+.idtag.a{background:rgba(91,155,240,.14);color:#7fb0ff;border:1px solid rgba(91,155,240,.3);}
+.idtag.b{background:rgba(245,194,69,.14);color:var(--navbar);border:1px solid rgba(245,194,69,.3);}
+.acct-switch{display:flex;gap:8px;padding:10px 16px;}
+.acct-switch button{flex:1;height:44px;border-radius:10px;border:1px solid #2a2a2c;background:#101010;color:#9a9a9e;font-size:15px;font-weight:700;}
+.acct-switch button.on{border-color:var(--gold);background:rgba(245,194,69,.08);color:var(--gold);}
+.card{margin:10px 16px;background:#121212;border:1px solid #1f1f1f;border-radius:16px;padding:16px;}
+.card.warn{border-color:rgba(226,58,78,.4);background:rgba(226,58,78,.06);}
+.card.gold{border-color:rgba(245,194,69,.28);background:linear-gradient(180deg,rgba(245,194,69,.06),rgba(245,194,69,.01));}
+.card h3{margin:0 0 12px;font-size:15px;color:#cfcfcf;font-weight:700;display:flex;align-items:center;gap:8px;}
+.card h3 .pill{margin-left:auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(226,58,78,.16);color:#ff6b7a;}
+.kvgrid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1f1f1f;border-radius:12px;overflow:hidden;}
+.kvgrid .kv{background:#161616;padding:13px 14px;}
+.kvgrid .kv .k{font-size:12px;color:#8a8a8a;}
+.kvgrid .kv .v{font-size:19px;font-weight:800;margin-top:5px;color:#f0f0f0;}
+.kvgrid .kv.full{grid-column:1/3;}
+.kvgrid .kv .v.up{color:var(--up);} .kvgrid .kv .v.dn{color:var(--down);} .kvgrid .kv .v.gold{color:var(--navbar);}
+.bignum{text-align:center;padding:6px 0 4px;}
+.bignum .n{font-size:34px;font-weight:900;}
+.bignum .l{font-size:13px;color:#8a8a8a;margin-top:4px;}
+.mini-bar{height:8px;border-radius:5px;background:#222;margin:14px 0 6px;overflow:hidden;display:flex;}
+.mini-bar .seg{height:100%;}
+.note-line{font-size:12px;color:#7a7a7e;line-height:1.6;margin-top:6px;}
+.backend-note{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:13px;border-radius:11px;background:rgba(245,194,69,.06);border:1px solid rgba(245,194,69,.2);font-size:13px;color:#cdbd86;line-height:1.6;}
+.backend-note .bn-ic{font-size:18px;flex-shrink:0;}
+/* 交易說明與條款 */
+.terms-wrap{padding:16px;}
+.terms-sec{margin-bottom:18px;}
+.terms-sec h4{font-size:16px;font-weight:800;color:var(--navbar);margin:0 0 8px;}
+.terms-sec p{font-size:13.5px;line-height:1.7;color:#bcbcc0;margin:0 0 7px;}
+.terms-sec p b{color:#eaeaea;}
+.terms-foot{text-align:center;color:#5f6b7a;font-size:12px;margin-top:6px;}
+/* 風控唯讀橫幅 */
+.readonly-banner{margin:14px 16px 4px;padding:11px 13px;border-radius:10px;background:rgba(245,194,69,.08);border:1px solid rgba(245,194,69,.25);color:#cdbd86;font-size:13px;line-height:1.6;}
+/* Telegram */
+.tg-status{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:#0d0d0d;border:1px solid #222;}
+.tg-status.on{border-color:rgba(19,176,116,.5);}
+.tg-ic{font-size:26px;}
+.tg-meta{flex:1;}
+.tg-state{font-size:17px;font-weight:800;color:#fff;}
+.tg-sub{font-size:12px;color:#8a8a8a;margin-top:3px;}
+.tg-dot{width:10px;height:10px;border-radius:50%;}
+.tg-dot.g{background:var(--down);box-shadow:0 0 8px var(--down);}
+.tg-dot.r{background:#666;}
+.tg-row{display:flex;align-items:center;justify-content:space-between;padding:13px 2px;border-top:1px solid #1a1a1a;}
+.tg-row:first-of-type{border-top:none;}
+.tg-row-t{font-size:15px;color:#eee;}
+.tg-row-s{font-size:12px;color:#777;margin-top:3px;}
+.tg-switch{width:46px;height:26px;border-radius:14px;background:#333;position:relative;transition:.2s;flex-shrink:0;}
+.tg-switch span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;}
+.tg-switch.on{background:var(--down);}
+.tg-switch.on span{left:23px;}
+.gold-c{color:var(--navbar);}
+/* 會員模塊 */
+.member-hero{display:flex;align-items:center;gap:14px;padding:20px 16px 8px;}
+.mh-avatar{width:56px;height:56px;border-radius:16px;background:linear-gradient(180deg,#f5cf5e,#e3b733);color:#1a1500;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;}
+.mh-info{flex:1;}
+.mh-name{font-size:22px;font-weight:800;color:#f4ecd0;}
+.mh-alias{font-size:15px;color:#9a9a9e;font-weight:600;}
+.mh-ids{display:flex;gap:6px;margin-top:6px;}
+.mh-phone{font-size:13px;color:#8a8a8a;margin-top:6px;}
+.member-acctbar{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 4px;}
+.mab-title{font-size:16px;font-weight:800;color:#fff;}
+.mab-switch{display:flex;gap:6px;}
+.mab-switch button{height:36px;padding:0 14px;border-radius:9px;border:1px solid #2a2a2c;background:#101010;color:#9a9a9e;font-size:14px;font-weight:700;}
+.mab-switch button.on{border-color:var(--navbar);background:rgba(245,194,69,.1);color:var(--navbar);}
+.mab-tag{font-size:13px;font-weight:700;padding:5px 12px;border-radius:8px;}
+.mab-tag.a{background:rgba(91,155,240,.14);color:#7fb0ff;}
+.mab-tag.b{background:rgba(245,194,69,.14);color:var(--navbar);}
+/* 帳務內的小型歷史表 */
+.hist-table{background:#0d0d0d;border-radius:10px;overflow:hidden;}
+.ht-head,.ht-row{display:flex;align-items:center;padding:11px 14px;}
+.ht-head{background:#161618;color:#8a8a8a;font-size:12px;}
+.ht-row{border-top:1px solid #1c1c1c;font-size:15px;color:#ddd;}
+.ht-head span,.ht-row span{flex:1;text-align:right;}
+.ht-head span:first-child,.ht-row span:first-child{flex:1.1;text-align:left;}
+.ht-head.s5 span,.ht-row.s5 span{flex:1;}
+.ht-row span:last-child,.ht-head span:last-child{font-weight:700;}
+.ht-empty{padding:18px;text-align:center;color:#666;font-size:14px;}
+.btn-gold{width:100%;height:52px;border-radius:12px;background:linear-gradient(180deg,#f5cf5e,#e3b733);color:#1a1500;font-size:17px;font-weight:800;margin-top:14px;}
+.btn-gold.ghost{background:transparent;border:1px solid rgba(245,194,69,.4);color:var(--navbar);}
+.btn-gold:disabled{opacity:.4;}
+
+/* 出入金 */
+.seg-tabs{display:flex;gap:8px;padding:12px 16px;}
+.seg-tabs button{flex:1;height:46px;border-radius:10px;border:1px solid #2a2a2c;background:#101010;color:#9a9a9e;font-weight:700;}
+.seg-tabs button.on{background:rgba(245,194,69,.1);border-color:var(--navbar);color:var(--navbar);}
+.field-lbl{color:#9a9a9e;font-size:13px;margin:14px 16px 6px;}
+.field{margin:0 16px;height:54px;background:#161616;border:1px solid #2a2a2c;border-radius:11px;display:flex;align-items:center;padding:0 14px;color:#fff;font-size:18px;}
+.field input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:18px;}
+.field .unit{color:#8a8a8a;}
+.cap-hint{margin:8px 16px 0;font-size:13px;color:#e0b03a;}
+.cap-hint.bad{color:#ff6b7a;}
+.upload-box{margin:0 16px;border:1.5px dashed #3a3a3c;border-radius:12px;padding:24px;text-align:center;color:#8a8a8a;font-size:14px;}
+
+/* 更多 */
+.more-list{padding:8px 0;}
+.more-item{display:flex;align-items:center;gap:14px;padding:16px 18px;border-bottom:1px solid #161616;}
+.more-item .mi-ic{width:38px;height:38px;border-radius:10px;background:#1a1a1c;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.more-item .mi-t{flex:1;font-size:16px;color:#eee;}
+.more-item .mi-c{color:#666;font-size:16px;}
+.more-item .mi-badge{background:var(--up);color:#fff;font-size:12px;font-weight:700;border-radius:10px;padding:2px 8px;}
+
+/* 庫存持倉列（外觀參考券商） */
+.inv2-row{display:flex;align-items:center;padding:14px;border-bottom:1px solid #161616;background:#000;}
+.inv2-l{flex:1;min-width:0;}
+.inv2-n{font-size:17px;font-weight:700;color:#fff;}
+.inv2-cat{font-size:13px;font-weight:700;margin-top:4px;}
+.inv2-cat.cat-cash{color:#9a9a9e;}
+.inv2-cat.cat-margin{color:var(--navbar);}
+.inv2-cat.cat-short{color:#41c9d6;}
+/* 證券庫存類別篩選（A：全部/現股/融資/融券） */
+.inv-filter{display:flex;gap:8px;padding:10px 14px;background:#000;}
+.invf{flex:1;height:38px;border-radius:8px;border:1px solid #2c2c2c;background:#0c0c0c;color:#9a9a9e;font-size:14px;font-weight:700;}
+.invf.on{border-color:var(--navbar);background:rgba(245,194,69,.1);color:var(--navbar);}
+.inv2-m{width:110px;text-align:right;}
+.inv2-px{font-size:17px;font-weight:700;}
+.inv2-qty{font-size:13px;color:#9a9a9e;margin-top:4px;}
+.inv2-r{width:120px;text-align:right;}
+.inv2-cost{font-size:15px;color:#cfcfcf;}
+.inv2-pnl{font-size:15px;font-weight:700;margin-top:4px;}
+.inv2-caret{width:20px;text-align:right;color:#666;}
+.inv-foot{padding:16px 14px;border-top:1px solid #1c1c1c;background:#0a0a0a;font-size:16px;color:#cfcfcf;font-weight:700;position:sticky;bottom:0;}
+.inv-foot b{font-size:18px;}
+
+/* 更多：報表九宮格 + 設定列 */
+.more-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px;}
+.more-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px 14px;border-radius:14px;border:1px solid #222;background:#121212;min-height:84px;}
+.more-card:active{background:#1a1a1a;}
+.mc-ic{font-size:22px;}
+.mc-t{font-size:16px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px;}
+.mc-badge{background:var(--up);color:#fff;font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px;}
+.mc-sub{font-size:11px;color:#7a7a7e;}
+.more-sec{padding:14px 16px 6px;color:#8a8a8a;font-size:13px;font-weight:700;}
+.more-acctmgr{display:block;width:calc(100% - 28px);margin:14px;height:52px;border-radius:12px;border:1px solid var(--navbar);background:transparent;color:var(--navbar);font-size:16px;font-weight:700;}
+
+/* 報表 overlay 表格（第一欄固定、其餘左右捲） */
+.rp-acct{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0c0c0c;color:#dcdcdc;font-size:15px;}
+.rp-acct .badge.sm{width:26px;height:26px;border:1px solid #555;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#bbb;}
+.rp-acct .caret{margin-left:auto;color:#777;}
+.rp-ranges{display:flex;gap:8px;padding:10px 14px;background:#000;}
+.rp-range{flex:1;height:42px;border-radius:8px;border:1px solid #2c2c2c;background:#0c0c0c;color:#9a9a9e;font-size:15px;font-weight:700;}
+.rp-range.on{border-color:#3d7bd6;color:#5b9bf0;}
+.rp-table-wrap{flex:1;overflow:auto;background:#000;}
+.rp-table{min-width:max-content;}
+.rp-head{display:flex;background:#141416;position:sticky;top:0;z-index:2;}
+.rp-row{display:flex;border-bottom:1px solid #161616;}
+.rp-cell{padding:14px 12px;font-size:15px;color:#ddd;white-space:nowrap;text-align:right;min-width:90px;display:flex;align-items:center;justify-content:flex-end;}
+.rp-cell.head{color:#8a8a8a;font-size:14px;}
+.rp-cell.rp-fixed{position:sticky;left:0;z-index:1;background:#000;text-align:left;justify-content:flex-start;min-width:120px;font-weight:700;color:#fff;}
+.rp-head .rp-cell.rp-fixed{background:#141416;color:#8a8a8a;font-weight:400;}
+.rp-empty{padding:80px 20px;text-align:center;color:#8a8a8a;font-size:15px;}
+.rp-empty-ic{font-size:48px;margin-bottom:14px;opacity:.5;}
+.rp-foot{padding:16px 14px;border-top:1px solid #1c1c1c;background:#0a0a0a;font-size:15px;color:#cfcfcf;font-weight:700;}
+.rp-foot b{font-size:17px;}
+
+/* 底部 tabbar 已移除（改為頂部固定模塊切換） */
+
+/* 確認面板 / Toast / 彈窗 */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{width:100%;max-width:430px;background:#161618;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));animation:up .25s cubic-bezier(.2,.7,.3,1);}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet .grip{width:40px;height:4px;border-radius:2px;background:#3a3a3c;margin:0 auto 16px;}
+.sheet h3{margin:0 0 6px;font-size:20px;font-weight:800;color:#fff;}
+.sheet .desc{color:#aaa;font-size:14px;line-height:1.7;white-space:pre-line;margin-bottom:18px;}
+.sheet .recap{background:#0d0d0d;border-radius:12px;padding:14px;margin-bottom:18px;}
+.sheet .recap .r{display:flex;justify-content:space-between;padding:5px 0;font-size:15px;}
+.sheet .recap .r .k{color:#8a8a8a;}
+.sheet .recap .r .v{color:#fff;font-weight:700;}
+.sheet-btns{display:flex;gap:10px;}
+.sheet-btns button{flex:1;height:52px;border-radius:12px;font-size:17px;font-weight:800;}
+.sheet-btns .cancel{background:#262628;color:#ddd;}
+.sheet-btns .ok{background:var(--up);color:#fff;}
+.sheet-btns .ok.sell{background:var(--down);}
+.sheet-btns .ok.gold{background:linear-gradient(180deg,#f5cf5e,#e3b733);color:#1a1500;}
+/* 滑動確認 */
+.swipe{position:relative;height:58px;border-radius:14px;background:#0d0d0d;border:1px solid #2a2a2c;overflow:hidden;margin-bottom:12px;user-select:none;}
+.swipe .track-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8a8a8a;font-size:15px;font-weight:700;}
+.swipe .knob{position:absolute;top:4px;left:4px;height:50px;width:50px;border-radius:11px;background:linear-gradient(180deg,#f5cf5e,#e3b733);color:#1a1500;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;z-index:2;}
+.swipe.done .knob{background:var(--down);color:#fff;}
+.swipe .fill{position:absolute;top:0;left:0;bottom:0;background:rgba(245,194,69,.12);}
+
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:80;background:rgba(20,20,22,.96);border:1px solid #333;color:#fff;padding:14px 22px;border-radius:14px;font-size:15px;max-width:88%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:fade .2s;}
+.toast .ic{font-size:30px;display:block;margin-bottom:6px;}
+.toast.ok .ic{color:var(--down);}
+
+.empty{text-align:center;color:#5a5a5e;padding:60px 20px;font-size:15px;}
+</style>
+</head>
+<body>
+<div class="phone" id="phone"></div>
+<script>
+/* =========================================================
+   龍英投資 — 交易員用戶端（純展示 Demo）
+   規則依據：龍英交易系統_業務規則與底層邏輯 / 後端工程師說明
+   所有金流、報價、成交皆為模擬。前端僅顯示，計算以後端為權威。
+   ========================================================= */
+"use strict";
+const $ = (s,r=document)=>r.querySelector(s);
+const PHONE = document.getElementById('phone');
+
+/* ---------- 權威計算公式（與後端文件一致，前端僅顯示） ---------- */
+const MAINTENANCE_RATE = 0.20;      // 最低維持率：已投入 × 20%
+const DAILY_INTEREST_RATE = 0.0004; // 萬分之四 / 日（基準=實際買入總額）
+function calcMargin(invested, margin, accruedInterest){
+  const threshold = invested * MAINTENANCE_RATE;
+  const netValue  = margin - accruedInterest;
+  const shortfall = Math.max(0, threshold - netValue);
+  const available = Math.max(0, netValue - threshold);
+  const needCall  = netValue < threshold;
+  return {threshold, netValue, shortfall, available, needCall};
+}
+const dailyInterest = invested => Math.round(invested * DAILY_INTEREST_RATE);
+function calcProfit(realizedPnl, highWater, splitPct){
+  const distributable = Math.max(0, realizedPnl - highWater);
+  const traderShare   = Math.round(distributable * splitPct/100);
+  const platformShare = distributable - traderShare;
+  return {distributable, traderShare, platformShare, canSettle: distributable>0};
+}
+/* 需補保對外顯示無條件進位到「萬」 */
+const fmtCeilWan = n => (Math.ceil(n/10000)*10000);
+const nf = n => (n<0?'-':'') + Math.abs(Math.round(n)).toLocaleString('en-US');
+const money = n => '$'+nf(n);
+
+/* ---------- 全域狀態 ---------- */
+const STATE = {
+  view:'login',          // login | otp | app
+  role:'AB',             // 會員身分：A=純交易員 / B=純丙種 / AB=雙身分
+  subaccount:'B',        // 下單用子帳（雙身分時可選）：A / B
+  tab:'watch',           // watch trade order deal stock more
+  watchSub:'list',       // 自選股內分頁：list自選 inventory庫存 history搜尋歷史 search搜尋
+  searchQuery:'',
+  market:'stock',        // stock=證券 future=期貨
+  trader:{ name:'王俊傑', alias:'小王', phone:'0919123456' },
+};
+// 下單帳號命名規則：身分(A/B) + 手機號碼 + 代號，例如「A 0919123456 小王」
+function acctName(sub){
+  const s = sub || activeSub();
+  return `${s} ${STATE.trader.phone} ${STATE.trader.alias}`;
+}
+// 依身分回傳當前可用子帳；純身分時鎖定
+function activeSub(){
+  if(STATE.role==='A') return 'A';
+  if(STATE.role==='B') return 'B';
+  return STATE.subaccount;
+}
+
+/* ---------- 模擬資料 ---------- */
+// 自選股
+const WATCH = [
+  {n:'台半期近月', code:'FIPEF*1', px:'87.8', s:true, chg:'1.40', pct:'+1.62', dir:'up', fill:62},
+  {n:'台半期遠月', code:'FIPEF*2', px:'88.9', s:true, chg:'1.50', pct:'+1.72', dir:'up', fill:70},
+  {n:'訊芯-KY', code:'6451', tags:['市','現沖'], px:'485.5', s:true, chg:'1.50', pct:'+0.31', dir:'up', fill:54},
+  {n:'漢唐期遠月', code:'FIGOF*2', px:'1035', s:true, chg:'10.00', pct:'-0.96', dir:'down', fill:45},
+  {n:'漢唐期近月', code:'FIGOF*1', px:'1030', s:true, chg:'5.00', pct:'-0.48', dir:'down', fill:48},
+  {n:'小型漢唐期遠月', code:'FIUZF*2', px:'1045', s:true, chg:'0.00', pct:'0.00', dir:'flat', fill:50},
+  {n:'漢唐', code:'2404', tags:['市','現沖'], px:'1025', s:true, chg:'5.00', pct:'-0.49', dir:'down', fill:47, evt:'股東會 (05/29)'},
+];
+// 商品輸入自動完成（近期搜尋）
+const AC = [
+  {n:'華南金', code:'2880'}, {n:'統一', code:'1216'}, {n:'主動統一台股增長', code:'00981A'},
+  {n:'萬海', code:'2615'}, {n:'中鋼', code:'2002'}, {n:'台積電', code:'2330'},
+  {n:'聯鈞', code:'3450'}, {n:'世紀鋼', code:'9958'}, {n:'台半', code:'5425'}, {n:'鴻海', code:'2317'},
+];
+// 可搜尋商品庫（含期貨）— 搜尋框查詢來源
+const SYMBOLS = [
+  {n:'台積電', code:'2330', kind:'stock', px:'2230', chg:'10.00', pct:'+0.45', dir:'up'},
+  {n:'鴻海', code:'2317', kind:'stock', px:'205.5', chg:'1.50', pct:'+0.74', dir:'up'},
+  {n:'聯發科', code:'2454', kind:'stock', px:'1320', chg:'15.00', pct:'-1.12', dir:'down'},
+  {n:'中鋼', code:'2002', kind:'stock', px:'18.20', chg:'0.05', pct:'+0.28', dir:'up'},
+  {n:'世紀鋼', code:'9958', kind:'stock', px:'104.0', chg:'1.50', pct:'-1.42', dir:'down'},
+  {n:'聯鈞', code:'3450', kind:'stock', px:'440.0', chg:'4.00', pct:'+0.92', dir:'up'},
+  {n:'台半', code:'5425', kind:'stock', px:'85.6', chg:'7.70', pct:'+9.89', dir:'up'},
+  {n:'華南金', code:'2880', kind:'stock', px:'27.85', chg:'0.10', pct:'+0.36', dir:'up'},
+  {n:'統一', code:'1216', kind:'stock', px:'88.0', chg:'0.50', pct:'-0.56', dir:'down'},
+  {n:'萬海', code:'2615', kind:'stock', px:'92.3', chg:'1.20', pct:'+1.32', dir:'up'},
+  {n:'訊芯-KY', code:'6451', kind:'stock', px:'485.5', chg:'1.50', pct:'+0.31', dir:'up'},
+  {n:'漢唐', code:'2404', kind:'stock', px:'1025', chg:'5.00', pct:'-0.49', dir:'down'},
+  {n:'台股期近月', code:'TXF*1', kind:'future', px:'41670', chg:'1279', pct:'+3.16', dir:'up'},
+  {n:'台股指數096', code:'TXF096', kind:'future', px:'41670', chg:'1279', pct:'+3.16', dir:'up'},
+  {n:'台半期近月', code:'FIPEF*1', kind:'future', px:'87.8', chg:'1.40', pct:'+1.62', dir:'up'},
+  {n:'小型台指近月', code:'MXF*1', kind:'future', px:'41665', chg:'1270', pct:'+3.14', dir:'up'},
+];
+// 庫存（即時行情）— 證券 + 期貨
+/* 庫存（即時行情）— 證券依「昨餘/今餘、均價/參考損益」；期貨依「現價/口數、均價/參考損益」
+   依文檔：A 用平台本金操作、B 用保證金＋配資，持倉本身欄位中性，損益為參考值（前端僅顯示） */
+const INVENTORY = [
+  // 證券（cat：現股/融資/融券；融券為做空，僅 A 可有）
+  {n:'台積電', code:'2330', kind:'stock', cat:'現股', tt:'cash', yQty:'1 張', qty:'1 張', cost:'2,240.00', px:'2,230', dir:'down', pnl:'-10,000', pnlDir:'down'},
+  {n:'中鋼', code:'2002', kind:'stock', cat:'現股', tt:'cash', yQty:'6 張', qty:'6 張', cost:'18.15', px:'18.20', dir:'up', pnl:'+300', pnlDir:'up'},
+  {n:'中鋼', code:'2002', kind:'stock', cat:'融資', tt:'margin', yQty:'1 張', qty:'1 張', cost:'18.20', px:'18.20', dir:'flat', pnl:'+50', pnlDir:'up'},
+  {n:'聯鈞', code:'3450', kind:'stock', cat:'現股', tt:'cash', yQty:'1 張', qty:'1 張', cost:'436.00', px:'440', dir:'up', pnl:'+4,000', pnlDir:'up'},
+  {n:'穩懋', code:'3105', kind:'stock', cat:'融資', tt:'margin', yQty:'145 張', qty:'145 張', cost:'409.24', px:'444', dir:'up', pnl:'+5,115,584', pnlDir:'up'},
+  {n:'長榮', code:'2603', kind:'stock', cat:'融券', tt:'short', yQty:'10 張', qty:'10 張', cost:'205.00', px:'198', dir:'down', pnl:'+70,000', pnlDir:'up'},
+  // 期貨（僅 A）
+  {n:'台股指數066', code:'TXF066', kind:'future', cat:'買進', side:'buy', qty:'1 口', cost:'41,044', px:'41,503', dir:'up', pnl:'+91,800', pnlDir:'up'},
+  {n:'旺宏期066', code:'MXNF066', kind:'future', cat:'買進', side:'buy', qty:'40 口', cost:'166.15', px:'146.5', dir:'down', pnl:'-1,572,000', pnlDir:'down'},
+  {n:'台股指數056', code:'TXF056', kind:'future', cat:'賣出', side:'sell', qty:'2 口', cost:'40,283', px:'40,240', dir:'down', pnl:'+17,200', pnlDir:'up'},
+];
+const INV_REF_PNL_STOCK = '+5,179,884';   // 證券參考損益合計（示意）
+const INV_REF_PNL_FUT   = '-1,463,000';    // 期貨參考損益合計（示意）
+
+/* ---- 更多：報表資料（依龍英模型） ---- */
+// 歷史成交（證券）
+const RPT_HIST_STOCK = [
+  {d:'2026/05/21', n:'台積電(2330)', cat:'現賣', tone:'sell', qty:'1 張', px:'2,250', amt:'2,250,000'},
+  {d:'2026/05/21', n:'中鋼(2002)', cat:'資買', tone:'buy', qty:'1 張', px:'18.2', amt:'18,200'},
+  {d:'2026/05/21', n:'中鋼(2002)', cat:'現買', tone:'buy', qty:'5 張', px:'18.15', amt:'90,750'},
+  {d:'2026/05/21', n:'台積電(2330)', cat:'現買', tone:'buy', qty:'1 張', px:'2,240', amt:'2,240,000'},
+  {d:'2026/05/21', n:'聯鈞(3450)', cat:'現買', tone:'buy', qty:'1 張', px:'436', amt:'436,000'},
+];
+// 歷史成交（期貨）
+const RPT_HIST_FUT = [
+  {d:'2026/05/21', n:'台股指數066', cat:'新買', tone:'buy', qty:'1 口', px:'41,044'},
+];
+// 未實現損益（證券）— 對應 calcMargin 之持倉、損益為參考
+const RPT_UNREAL = [
+  {n:'中鋼(2002)', cat:'現買', tone:'buy', qty:'5 張', cost:'18.15', invest:'90,750', book:'91,250', pnl:'+500', rate:'+0.55%'},
+  {n:'中鋼(2002)', cat:'資買', tone:'buy', qty:'1 張', cost:'18.2', invest:'8,200', book:'18,250', pnl:'+50', rate:'+0.61%'},
+  {n:'聯鈞(3450)', cat:'現買', tone:'buy', qty:'1 張', cost:'436', invest:'436,000', book:'436,500', pnl:'+500', rate:'+0.11%'},
+];
+const RPT_UNREAL_SUM = {pnl:'+1,050', book:'546,000'};
+// 已實現損益（證券）
+const RPT_REAL = [
+  {n:'台積電(2330)', cat:'現沖買', tone:'buy', qty:'1 張', buy:'2,240', sell:'2,250', invest:'2,243,192', pnl:'+226', rate:'+0.01%', d:'2026/05/21'},
+];
+const RPT_REAL_SUM = {pnl:'+226', invest:'2,243,192'};
+// 出入金 / 應收付（證券）— 依龍英：B 丙種「可用資金、補保」、A 「業績獎金」
+// 此處沿用文檔可用資金概念，不套用券商融資融券明細
+// 搜尋歷史（最近搜尋，最多 20 檔，最新在前）
+let SEARCH_HISTORY = [
+  {n:'華南金',code:'2880'},{n:'統一',code:'1216'},{n:'主動統一台股增長',code:'00981A'},
+  {n:'萬海',code:'2615'},{n:'中鋼',code:'2002'},{n:'台積電',code:'2330'},
+  {n:'聯鈞',code:'3450'},{n:'世紀鋼',code:'9958'},{n:'台半',code:'5425'},{n:'鴻海',code:'2317'},
+];
+const HISTORY_MAX = 20;
+// 搜尋過自動加入歷史；去重後置頂；超過 20 刪最舊
+function pushHistory(item){
+  if(!item || !item.code) return;
+  SEARCH_HISTORY = SEARCH_HISTORY.filter(x=>x.code!==item.code);
+  SEARCH_HISTORY.unshift({n:item.n, code:item.code});
+  if(SEARCH_HISTORY.length>HISTORY_MAX) SEARCH_HISTORY = SEARCH_HISTORY.slice(0,HISTORY_MAX);
+}
+function quoteOf(code){ return SYMBOLS.find(s=>s.code===code) || null; }
+// 委託 - 證券
+const ORDERS_STOCK = [
+  {nm:'聯鈞', type:'現買ROD', eff:'-', deal:'1張', price:'438', delible:false},
+  {nm:'台積電', type:'現買ROD', eff:'1張', deal:'-', price:'2,185', delible:true},
+];
+// 委託 - 期貨
+const ORDERS_FUT = [
+  {nm:'台股指數096', type:'新買ROD', eff:'1口', deal:'-', price:'41,670', delible:true},
+  {nm:'台股指數066', type:'新買ROD', eff:'-', deal:'1口', price:'41,054', delible:false},
+];
+// 成交 - 證券明細
+const DEALS_STOCK = [
+  {nm:'台積電', ty:'現賣', tone:'sell', price:'2,250', cur:'2,230s', qty:'1張', book:'3680Z', t:'2026/05/21 12:01:24.037'},
+  {nm:'中鋼', ty:'資買', tone:'buy', price:'18.2', cur:'18.20s', qty:'1張', book:'367ZP', t:'2026/05/21 11:51:07.717'},
+  {nm:'中鋼', ty:'現買', tone:'buy', price:'18.15', cur:'18.20s', qty:'5張', book:'365MU', t:'2026/05/21 10:15:47.610'},
+  {nm:'台積電', ty:'現買', tone:'buy', price:'2,240', cur:'2,230s', qty:'1張', book:'35Z8T', t:'2026/05/21 10:15:24.397'},
+  {nm:'聯鈞', ty:'現買', tone:'buy', price:'436', cur:'440.0s', qty:'1張', book:'34A1Q', t:'2026/05/21 09:31:02.110'},
+];
+// 成交 - 期貨明細
+const DEALS_FUT = [
+  {nm:'台股指數066', ty:'新買', tone:'buy', price:'41,044', cur:'41,503', qty:'1口', plate:'一般', book:'5mYhd', t:'2026/05/21 08:45:53'},
+];
+
+/* B 丙種子帳保證金（依規則圖驗證範例之一：已投入5000萬、保證金800萬、利息5日 → 需補保210萬） */
+const MARGIN_B = (()=>{
+  const invested = 50000000;          // 已投入（實際買入總額）
+  const margin   = 8000000;           // 目前保證金
+  const days = 5;
+  const accrued  = dailyInterest(invested)*days; // 累計利息 = 20,000 × 5 = 100,000
+  const r = calcMargin(invested, margin, accrued);
+  return {invested, margin, accrued, days, quota:margin/MAINTENANCE_RATE*5/5*5, ...r};
+})();
+// 額度 = 保證金 × 5（持有部位市值上限），這裡以「自備保證金」概念示意：用目前保證金×5
+MARGIN_B.quota = MARGIN_B.margin*5;
+
+/* A 交易員子帳分潤（兩池獨立控管；風控與分潤合併） */
+const PROFIT_A = (()=>{
+  // ===== 分配本金（後台設定/調整），分成兩池 =====
+  const secFund      = 3000000;  // 證券資金
+  const futMargin    = 2000000;  // 期貨劃撥保證金
+  const principal    = secFund + futMargin; // A 分配本金 = 證券資金 + 期貨劃撥保證金
+
+  // ===== 證券池 =====
+  const secRealized   = 280000;  // 證券已實現損益
+  const secFloat      = 60000;   // 證券浮動損益
+  const secPosValue   = 2200000; // 證券部位市值
+  const secFrozen     = 150000;  // 證券凍結（掛單 + T+2 交割款）
+  // 證券可下單額度
+  const secQuota = secFund + secRealized + secFloat - secPosValue - secFrozen;
+
+  // ===== 期貨池 =====
+  const futRealized   = 170000;  // 期貨已實現損益
+  const futFloat      = 22000;   // 期貨浮動損益
+  const futUsedMargin = 526000;  // 期貨已用保證金（持倉原始保證金）
+  const futFrozen     = 0;        // 期貨掛單凍結保證金
+  // 期貨可用保證金
+  const futAvailMargin = futMargin + futRealized + futFloat - futUsedMargin - futFrozen;
+  // 期貨權益總值 = 期貨劃撥保證金 + 期貨損益
+  const futEquity = futMargin + futRealized + futFloat;
+  const hasFuture = true; // A 是否有期貨交易（有則顯示期貨可用保證金）
+
+  // ===== 風控（合併）=====
+  const dailyPnl = (secRealized + secFloat) + (futRealized + futFloat); // 每日損益 = 股票損益 + 期貨損益
+
+  // ===== 分潤（合併）=====
+  const realized  = secRealized + futRealized; // 總已實現損益（跑高水位/拆帳用）
+  const unrealized= secFloat + futFloat;       // 合併浮動（僅顯示）
+  const highWater = 300000;
+  const distributable = Math.max(0, realized - highWater);
+
+  // 結算歷史 / 出金歷史
+  const settlements = [
+    {date:'2026/04/30', realizedAt:300000, hwBefore:90000, hwAfter:300000, bonus:147000},
+    {date:'2026/03/31', realizedAt:90000,  hwBefore:0,     hwAfter:90000,  bonus:63000},
+  ];
+  const settledTotal = settlements.reduce((s,x)=>s+x.bonus,0);
+  const bonusWithdrawals = [ {date:'2026/04/03', amt:63000, status:'已匯款'} ];
+  const withdrawnTotal = bonusWithdrawals.filter(w=>w.status==='已匯款').reduce((s,x)=>s+x.amt,0);
+  const withdrawable = settledTotal - withdrawnTotal;
+
+  return {
+    principal, secFund, futMargin,
+    // 證券池
+    secRealized, secFloat, secPosValue, secFrozen, secQuota,
+    // 期貨池
+    futRealized, futFloat, futUsedMargin, futFrozen, futAvailMargin, futEquity, hasFuture,
+    // 合併
+    dailyPnl, realized, unrealized, highWater, distributable,
+    settledTotal, withdrawnTotal, withdrawable, settlements, bonusWithdrawals,
+  };
+})();
+
+/* ---------- 通用 helper ---------- */
+function dirClass(d){return d==='up'?'up-c':d==='down'?'down-c':'flat-c';}
+function arrow(d){return d==='up'?'▲':d==='down'?'▼':'';}
+let TOAST_T=null;
+function toast(msg, ok=true){
+  const old=$('.toast'); if(old) old.remove();
+  const t=document.createElement('div');
+  t.className='toast'+(ok?' ok':'');
+  t.innerHTML=(ok?'<span class="ic">✓</span>':'')+msg;
+  document.body.appendChild(t);
+  clearTimeout(TOAST_T);
+  TOAST_T=setTimeout(()=>t.remove(),1900);
+}
+
+/* =========================================================
+   主路由
+   ========================================================= */
+function render(){
+  if(STATE.view==='login') return renderLogin();
+  if(STATE.view==='otp')   return renderOtp();
+  return renderApp();
+}
+
+/* ---------- 登入（帳密） ---------- */
+let LOGIN = {rememberId:true, rememberPw:true, showPw:false};
+const ROLE_INFO = {
+  A:{t:'A 交易員',d:'平台本金 · 走分潤'},
+  B:{t:'B 丙種',d:'自有保證金＋配資 · 利息'},
+  AB:{t:'A＋B 雙身分',d:'兩本獨立子帳 · 下單須指定'},
+};
+function renderLogin(){
+  PHONE.innerHTML = `
+  <div class="login-screen">
+    <div class="login-inner">
+      <div class="lbrand">
+        <h1>龍英投資</h1>
+        <div class="en">LONGYING&nbsp;&nbsp;INVESTMENT</div>
+        <div class="lrule"></div>
+        <div class="lsub">TRADER&nbsp;LOGIN&nbsp;·&nbsp;交易員登入</div>
+      </div>
+
+      <div class="lfield">
+        <span class="pre">+886</span>
+        <input id="li-phone" inputmode="numeric" placeholder="手機號碼 09xxxxxxxx" value="0919123456"/>
+      </div>
+      <div class="lfield">
+        <input id="li-pw" type="password" placeholder="密碼" value="demo1234"/>
+        <button class="leye" id="li-eye">👁</button>
+      </div>
+
+      <div class="lrow">
+        <div class="lchecks">
+          <div class="lchk" id="li-rid"><span class="lbox${LOGIN.rememberId?'':' off'}">✓</span>記住ID</div>
+          <div class="lchk" id="li-rpw"><span class="lbox${LOGIN.rememberPw?'':' off'}">✓</span>記住密碼</div>
+        </div>
+        <span class="llink">忘記密碼</span>
+      </div>
+
+      <button class="lbtn" id="li-go">登&nbsp;&nbsp;入</button>
+      <div class="ldiv">首次使用</div>
+      <button class="lbtn ghost" id="li-bind">手機號碼驗證綁定</button>
+
+      <div class="demo-pick">
+        <div class="demo-pick-h">🧪 展示用：選擇登入身分試看</div>
+        <div class="demo-roles">
+          ${Object.keys(ROLE_INFO).map(r=>`
+            <button class="drole ${STATE.role===r?'on':''}" data-r="${r}">
+              <div class="t">${ROLE_INFO[r].t}</div>
+              <div class="d">${ROLE_INFO[r].d}</div>
+            </button>`).join('')}
+        </div>
+      </div>
+
+      <div class="lcontact">還沒有帳號？<b>聯絡管理員開通</b></div>
+    </div>
+  </div>`;
+
+  $('#li-eye').onclick=()=>{const i=$('#li-pw');i.type=i.type==='password'?'text':'password';};
+  $('#li-rid').onclick=()=>{LOGIN.rememberId=!LOGIN.rememberId;renderLogin();};
+  $('#li-rpw').onclick=()=>{LOGIN.rememberPw=!LOGIN.rememberPw;renderLogin();};
+  $('#li-bind').onclick=()=>{STATE.view='otp';render();};
+  PHONE.querySelectorAll('.drole').forEach(el=>el.onclick=()=>{
+    STATE.role=el.dataset.r;
+    STATE.subaccount = el.dataset.r==='A'?'A':'B';
+    renderLogin();
+  });
+  $('#li-go').onclick=()=>{
+    const ph=$('#li-phone').value.trim();
+    if(!/^09\d{8}$/.test(ph)){toast('請輸入 09 開頭的 10 位手機號碼',false);return;}
+    STATE.trader.phone=ph;
+    STATE.subaccount=activeSub();
+    STATE.view='app';STATE.tab='watch';render();
+  };
+}
+
+/* ---------- 首次綁定（OTP） ---------- */
+let OTP = {sent:false, sec:0, timer:null};
+function renderOtp(){
+  const step = OTP.sent ? 2 : 1;
+  PHONE.innerHTML = `
+  <div class="login-screen">
+    <div class="login-inner">
+      <div class="lbrand" style="padding-top:40px">
+        <h1 style="font-size:38px">龍英投資</h1>
+        <div class="en">LONGYING&nbsp;&nbsp;INVESTMENT</div>
+        <div class="lrule"></div>
+      </div>
+
+      <div class="step-tag">STEP&nbsp;0${step}&nbsp;·&nbsp;${step===1?'首次綁定':'輸入驗證碼'}</div>
+      <div class="step-title">${step===1?'輸入手機號碼':'輸入 6 位 OTP'}</div>
+      <div class="step-desc">${step===1
+        ? '請輸入後台管理員登記的手機號碼，系統將發送 6 位 OTP 驗證碼。'
+        : '驗證碼已發送至 +886 '+OTP.phone+'，綁定成功後之後登入只需手機號碼 + 密碼。'}</div>
+
+      <div class="lnote">
+        <span class="i">i</span>
+        <div>OTP 驗證<b style="color:#fff">只需一次</b>。綁定成功後，之後登入只需手機號碼 + 密碼。</div>
+      </div>
+
+      ${step===1 ? `
+        <div class="llabel">手機號碼</div>
+        <div class="lfield"><span class="pre">+886</span>
+          <input id="otp-phone" inputmode="numeric" placeholder="09xxxxxxxx"/></div>
+        <div class="step-desc" style="margin:6px 0 20px;font-size:13px">請輸入 09 開頭的 10 位手機號碼</div>
+        <button class="lbtn" id="otp-send">發送驗證碼</button>
+      ` : `
+        <div class="lotp-row">
+          ${[0,1,2,3,4,5].map(i=>`<input class="lotp-cell" maxlength="1" inputmode="numeric" data-i="${i}"/>`).join('')}
+        </div>
+        <div class="lresend">${OTP.sec>0?`${OTP.sec} 秒後可重新發送`:'<b>重新發送驗證碼</b>'}</div>
+        <button class="lbtn" id="otp-verify">完成綁定並登入</button>
+      `}
+
+      <button class="lbtn ghost" id="otp-back" style="margin-top:14px">← 返回登入</button>
+    </div>
+  </div>`;
+
+  $('#otp-back').onclick=()=>{
+    if(step===2){OTP.sent=false;clearInterval(OTP.timer);renderOtp();}
+    else {STATE.view='login';render();}
+  };
+  if(step===1){
+    $('#otp-send').onclick=()=>{
+      const ph=$('#otp-phone').value.trim();
+      if(!/^09\d{8}$/.test(ph)){toast('請輸入 09 開頭的 10 位手機號碼',false);return;}
+      OTP.phone=ph;OTP.sent=true;OTP.sec=60;
+      renderOtp();
+      OTP.timer=setInterval(()=>{OTP.sec--;if(OTP.sec<=0)clearInterval(OTP.timer);
+        const el=$('.lresend');if(el)el.innerHTML=OTP.sec>0?`${OTP.sec} 秒後可重新發送`:'<b>重新發送驗證碼</b>';},1000);
+    };
+  } else {
+    const cells=[...document.querySelectorAll('.lotp-cell')];
+    cells.forEach((c,i)=>{
+      c.oninput=()=>{if(c.value && i<5) cells[i+1].focus();};
+      c.onkeydown=e=>{if(e.key==='Backspace'&&!c.value&&i>0)cells[i-1].focus();};
+    });
+    cells[0]&&cells[0].focus();
+    $('#otp-verify').onclick=()=>{
+      const code=cells.map(c=>c.value).join('');
+      if(code.length<6){toast('請輸入完整 6 位驗證碼',false);return;}
+      clearInterval(OTP.timer);
+      STATE.trader.phone=OTP.phone;
+      STATE.subaccount=activeSub();
+      toast('綁定成功，歡迎使用龍英投資');
+      setTimeout(()=>{STATE.view='app';STATE.tab='watch';render();},700);
+    };
+  }
+}
+
+/* =========================================================
+   APP 主框架
+   ========================================================= */
+const TOP_TABS = [
+  {id:'watch', t:'自選股'}, {id:'trade', t:'交易'}, {id:'order', t:'委託'},
+  {id:'deal', t:'成交'}, {id:'stock', t:'庫存'}, {id:'more', t:'帳務'}, {id:'member', t:'會員'},
+];
+// 頂部黃色列即唯一導覽（底部 tabbar 已移除）
+
+function renderApp(){
+  PHONE.innerHTML = `
+    <div class="screen">
+      ${topnavHTML()}
+      <div class="scroll" id="screen-body"></div>
+    </div>
+  `;
+  // 頂部主導覽切換（固定，所有頁面共用）
+  PHONE.querySelectorAll('.topnav .navitem').forEach(el=>{
+    el.onclick=()=>{STATE.tab=el.dataset.id;render();};
+  });
+  renderBody();
+}
+
+function topnavHTML(){
+  // 黃色固定模塊切換列：所有頁面共用、不隨內容滑動
+  return `<div class="topnav">
+    ${TOP_TABS.map(t=>`<div class="navitem ${STATE.tab===t.id?'active':''}" data-id="${t.id}">${t.t}</div>`).join('')}
+  </div>`;
+}
+
+function renderBody(){
+  const b=$('#screen-body');
+  switch(STATE.tab){
+    case 'watch': return renderWatch(b);
+    case 'trade': return renderTrade(b);
+    case 'order': return renderOrders(b);
+    case 'deal':  return renderDeals(b);
+    case 'stock': return renderInventory(b);
+    case 'member': return renderMember(b);
+    case 'more':  return renderMore(b);
+  }
+}
+
+/* ---------- 自選股 ---------- */
+function renderWatch(b){
+  // sub: inventory / history ；搜尋以 searchQuery 是否有值來決定是否顯示結果
+  let sub = STATE.watchSub;
+  if(sub==='list'||sub==='search') sub='inventory';
+  STATE.watchSub = sub;
+  const searching = STATE.searchQuery.trim().length>0;
+  b.innerHTML = `
+    <div class="wtabs">
+      <button class="wtab ${!searching&&sub==='inventory'?'on':''}" data-w="inventory">📦 庫存</button>
+      <button class="wtab ${!searching&&sub==='history'?'on':''}" data-w="history">🕘 搜尋歷史</button>
+      <div class="wtab wsearch ${searching?'on':''}">
+        <span class="sicon">🔍</span>
+        <input id="w-search" placeholder="搜尋" value="${STATE.searchQuery}"/>
+        ${searching?'<button class="clr" id="w-search-clr">✕</button>':''}
+      </div>
+    </div>
+    <div id="watch-body">${
+      searching        ? searchResultsHTML() :
+      sub==='inventory'? inventoryHTML()     :
+                         historyHTML()
+    }</div>
+  `;
+  b.querySelectorAll('.wtab[data-w]').forEach(el=>el.onclick=()=>{
+    STATE.watchSub=el.dataset.w; STATE.searchQuery=''; renderWatch(b);
+  });
+  bindWatchBody(b);
+}
+
+/* 1. 庫存：所有庫存股/期 即時行情 */
+function inventoryHTML(){
+  const stocks = INVENTORY.filter(i=>i.kind==='stock');
+  const futs   = INVENTORY.filter(i=>i.kind==='future');
+  const row = i=>`
+    <div class="inv-row" data-code="${i.code}" data-name="${i.n}" data-kind="${i.kind}">
+      <div class="inv-l">
+        <div class="inv-n">${i.n}</div>
+        <div class="inv-sub">${i.code}　成本 ${i.cost}　${i.qty}</div>
+      </div>
+      <div class="inv-r">
+        <div class="inv-px ${dirClass(i.dir)}">${i.px}</div>
+        <div class="inv-pnl ${dirClass(i.pnlDir)}">${i.pnl}</div>
+      </div>
+    </div>`;
+  return `
+    <div class="inv-group">證券庫存</div>
+    ${stocks.length?stocks.map(row).join(''):'<div class="empty">無證券庫存</div>'}
+    <div class="inv-group">期貨庫存</div>
+    ${futs.length?futs.map(row).join(''):'<div class="empty">無期貨庫存</div>'}
+    <div class="inv-note">點擊任一庫存可帶入下單頁（即時行情為模擬）</div>
+  `;
+}
+
+/* 2. 搜尋歷史：最近 20 檔，左滑刪除 */
+function historyHTML(){
+  if(SEARCH_HISTORY.length===0) return '<div class="empty">尚無搜尋紀錄</div>';
+  return `<div class="hist-hint">最近搜尋（最多 ${HISTORY_MAX} 檔）·　向左滑可刪除</div>` +
+    SEARCH_HISTORY.map((h,i)=>{
+      const q=quoteOf(h.code);
+      return `<div class="swipe-wrap" data-i="${i}">
+        <div class="swipe-del">刪除</div>
+        <div class="hist-row" data-code="${h.code}" data-name="${h.n}">
+          <div class="hist-l"><div class="hist-n">${h.n}</div><div class="hist-c">${h.code}</div></div>
+          ${q?`<div class="hist-q">
+            <div class="hist-px ${dirClass(q.dir)}">${q.px}</div>
+            <div class="hist-pct ${dirClass(q.dir)}">${arrow(q.dir)}${q.pct}</div></div>`:'<div class="hist-q"><div class="hist-px flat-c">—</div></div>'}
+          <div class="hist-go">›</div>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+/* 3. 搜尋結果（輸入框已移至上方並排，這裡只渲染結果） */
+function searchResultsHTML(){
+  const q=STATE.searchQuery.trim();
+  const results=SYMBOLS.filter(s=>s.code.toLowerCase().includes(q.toLowerCase())||s.n.includes(q));
+  if(!results.length) return '<div class="empty">查無此商品</div>';
+  return `<div class="hist-hint">搜尋結果 ${results.length} 筆</div>`+results.map(r=>`
+    <div class="hist-row search-res" data-code="${r.code}" data-name="${r.n}">
+      <div class="hist-l"><div class="hist-n">${r.n}</div><div class="hist-c">${r.code} · ${r.kind==='future'?'期貨':'證券'}</div></div>
+      <div class="hist-q"><div class="hist-px ${dirClass(r.dir)}">${r.px}</div>
+        <div class="hist-pct ${dirClass(r.dir)}">${arrow(r.dir)}${r.pct}</div></div>
+      <div class="hist-go">›</div>
+    </div>`).join('');
+}
+
+// 點商品 → 加入搜尋歷史並帶入下單頁
+function goSymbol(code, name, kind){
+  pushHistory({n:name, code});
+  TRADE.symbol = code;
+  TRADE.symbolName = name;
+  STATE.tab='trade';
+  STATE.market = (kind==='future' || code.includes('*') || /^(TXF|MXF|FI)/.test(code)) ? 'future' : 'stock';
+  render();
+}
+
+function bindWatchBody(b){
+  // 庫存點擊
+  b.querySelectorAll('.inv-row').forEach(el=>el.onclick=()=>goSymbol(el.dataset.code,el.dataset.name,el.dataset.kind));
+  // 歷史/搜尋結果點擊
+  b.querySelectorAll('.hist-row').forEach(el=>el.onclick=e=>{
+    if(el.closest('.swipe-wrap') && el.closest('.swipe-wrap').dataset.swiped==='1') return; // 滑開狀態不觸發
+    goSymbol(el.dataset.code, el.dataset.name);
+  });
+  // 搜尋輸入（輸入框在上方並排，可直接輸入）
+  const si=$('#w-search',b);
+  if(si){
+    si.oninput=()=>{
+      STATE.searchQuery=si.value;
+      const searching=si.value.trim().length>0;
+      // 只更新內容區與高亮，不重建輸入框（保留游標焦點）
+      const bd=$('#watch-body',b);
+      bd.innerHTML = searching ? searchResultsHTML()
+                   : STATE.watchSub==='history' ? historyHTML() : inventoryHTML();
+      // 切換上排高亮
+      b.querySelectorAll('.wtab[data-w]').forEach(el=>el.classList.toggle('on', !searching && el.dataset.w===STATE.watchSub));
+      const wrap=b.querySelector('.wsearch'); if(wrap) wrap.classList.toggle('on', searching);
+      // 補上 / 移除清除鈕
+      let clr=$('#w-search-clr',b);
+      if(searching && !clr){ clr=document.createElement('button'); clr.className='clr'; clr.id='w-search-clr'; clr.textContent='✕';
+        wrap.appendChild(clr); clr.onclick=clearSearch; }
+      else if(!searching && clr){ clr.remove(); }
+      bindWatchBodyRows(b);
+    };
+    si.onkeydown=e=>{ if(e.key==='Enter'){
+      const qv=STATE.searchQuery.trim();
+      const res=SYMBOLS.filter(s=>s.code.toLowerCase().includes(qv.toLowerCase())||s.n.includes(qv));
+      if(res.length){ goSymbol(res[0].code,res[0].n,res[0].kind); }
+    }};
+  }
+  function clearSearch(){ STATE.searchQuery=''; renderWatch(b); const ni=$('#w-search',b); ni&&ni.focus(); }
+  const sc=$('#w-search-clr',b);
+  if(sc) sc.onclick=clearSearch;
+  // 歷史左滑刪除
+  bindHistorySwipe(b);
+}
+
+// 只重綁內容區的點擊/滑動（輸入時用，避免動到輸入框）
+function bindWatchBodyRows(b){
+  b.querySelectorAll('.inv-row').forEach(el=>el.onclick=()=>goSymbol(el.dataset.code,el.dataset.name,el.dataset.kind));
+  b.querySelectorAll('.hist-row').forEach(el=>el.onclick=()=>{
+    if(el.closest('.swipe-wrap') && el.closest('.swipe-wrap').dataset.swiped==='1') return;
+    goSymbol(el.dataset.code, el.dataset.name);
+  });
+  bindHistorySwipe(b);
+}
+
+/* 左滑刪除（搜尋歷史） */
+function bindHistorySwipe(b){
+  b.querySelectorAll('.swipe-wrap').forEach(wrap=>{
+    const row=wrap.querySelector('.hist-row');
+    let startX=0, dx=0, dragging=false, opened=false;
+    const W=88; // 刪除鈕寬度
+    const setX=x=>{row.style.transform=`translateX(${x}px)`;};
+    const onStart=cx=>{dragging=true;startX=cx-(opened?-W:0);row.style.transition='none';};
+    const onMove=cx=>{ if(!dragging)return;
+      dx=Math.min(0, Math.max(-W, cx-startX));
+      setX(dx); };
+    const onEnd=()=>{ if(!dragging)return; dragging=false; row.style.transition='transform .18s';
+      if(dx< -W/2){ setX(-W); opened=true; wrap.dataset.swiped='1'; }
+      else { setX(0); opened=false; wrap.dataset.swiped='0'; } };
+    row.addEventListener('touchstart',e=>onStart(e.touches[0].clientX),{passive:true});
+    row.addEventListener('touchmove',e=>{onMove(e.touches[0].clientX);},{passive:true});
+    row.addEventListener('touchend',onEnd);
+    row.addEventListener('mousedown',e=>{onStart(e.clientX);e.preventDefault();});
+    window.addEventListener('mousemove',e=>{if(dragging)onMove(e.clientX);});
+    window.addEventListener('mouseup',onEnd);
+    // 點刪除鈕
+    wrap.querySelector('.swipe-del').onclick=()=>{
+      const i=+wrap.dataset.i;
+      SEARCH_HISTORY.splice(i,1);
+      const bd=$('#watch-body',b); bd.innerHTML=historyHTML(); bindWatchBody(b);
+      toast('已刪除搜尋紀錄');
+    };
+  });
+}
+
+/* ---------- 交易（下單） ---------- */
+const TRADE = {
+  symbol:'5425', symbolName:'台半', showAC:false,
+  // 證券
+  bs:'buy',          // buy sell daytrade
+  settle:'現',       // 現 資 券
+  ordType:'普通 ROD',
+  qty:1, price:'85.6',
+  // 期貨
+  futBS:'buy', futOpen:'auto', futType:'ROD', futPrice:'41670', futQty:1,
+  flash:false,       // 是否進入閃電下單視圖
+};
+function renderTrade(b){
+  if(TRADE.flash) return renderFlash(b);
+  // B 丙種限制：不可期貨、不分融資融券、不可做空（融券/現沖賣）
+  if(activeSub()==='B'){
+    if(STATE.market==='future') STATE.market='stock';
+    if(TRADE.settle!=='現') TRADE.settle='現';
+    if(TRADE.bs==='daytrade') TRADE.bs='buy';
+  }
+  b.innerHTML = marketTabsHTML() + subAccountHTML() +
+    (STATE.market==='stock' ? tradeStockHTML() : tradeFutureHTML());
+  bindMarketTabs(b);
+  bindSubAccount(b);
+  if(STATE.market==='stock') bindTradeStock(b);
+  else bindTradeFuture(b);
+}
+
+function marketTabsHTML(){
+  const bNoFut = activeSub()==='B'; // B 丙種不可期貨交易
+  return `<div class="mkt-tabs">
+    <div class="mkt-tab ${STATE.market==='stock'?'active':''}" data-m="stock">證券</div>
+    <div class="mkt-tab ${STATE.market==='future'?'active':''} ${bNoFut?'locked':''}" data-m="future">期貨${bNoFut?' 🔒':''}</div>
+  </div>`;
+}
+function bindMarketTabs(b){
+  b.querySelectorAll('.mkt-tab').forEach(el=>el.onclick=()=>{
+    if(el.dataset.m==='future' && activeSub()==='B'){
+      toast('B 丙種帳戶不可進行期貨交易', false);
+      return;
+    }
+    STATE.market=el.dataset.m;render();
+  });
+}
+
+/* 子帳選擇（A+B 雙身分核心：下單須指定子帳）。改為只用上方橫條下拉框選擇 */
+function subAccountHTML(){
+  const sub = activeSub();
+  const A = sub==='A';
+  const canSwitch = STATE.role==='AB';
+  return `
+  <div class="acct-row ${canSwitch?'clickable':''}" id="acct-dropdown">
+    <span class="badge">${A?'A':'B'}</span>
+    <span>${acctName(sub)}</span>
+    ${canSwitch?'<span class="caret">▾</span>':''}
+  </div>`;
+}
+function bindSubAccount(b){
+  const row=$('#acct-dropdown',b);
+  if(row && STATE.role==='AB'){
+    row.onclick=()=>openAccountMenu();
+  }
+}
+/* 橫條下拉：選擇 A / B 帳號 */
+function openAccountMenu(){
+  const cur=activeSub();
+  openSheet({
+    title:'選擇下單帳號',
+    desc:'A／B 為兩本獨立子帳，下單須指定，互不流用。',
+    options:[
+      {sa:'A', name:acctName('A'), note:'A 交易員 · 平台本金、走分潤'},
+      {sa:'B', name:acctName('B'), note:'B 丙種 · 自有保證金＋配資、利息'},
+    ],
+    current:cur,
+    onPick:(sa)=>{
+      STATE.subaccount=sa;
+      toast('已切換至 '+(sa==='A'?'A 交易員（平台本金）':'B 丙種（保證金）'));
+      render();
+    }
+  });
+}
+
+/* ---- A 交易員兩池額度控管（下單金額 ≤ 該池額度才放行） ---- */
+// 只有 A 子帳走額度；B 子帳走保證金（部位≤保證金×5），不在此檢查
+function isQuotaControlled(){ return activeSub()==='A'; }
+function orderAmount(){
+  const t=TRADE;
+  return STATE.market==='future'
+    ? 526000 * t.futQty                                   // 期貨：本筆所需保證金
+    : Math.round(parseFloat(t.price)*1000*t.qty);         // 證券：價格×1000×張數
+}
+// 取得目前市場對應的池額度資訊
+function poolInfo(){
+  const p=PROFIT_A;
+  if(STATE.market==='future'){
+    return {label:'期貨可用保證金', avail:p.futAvailMargin,
+      formula:'期貨可用保證金 = 劃撥保證金 + 期貨已實現 + 期貨浮動 − 已用保證金 − 掛單凍結',
+      amtLabel:'本筆所需保證金'};
+  }
+  return {label:'證券可下單額度', avail:p.secQuota,
+    formula:'證券額度 = 證券資金 + 證券已實現 + 證券浮動 − 證券部位市值 − 證券凍結(掛單+T+2)',
+    amtLabel:'本筆下單金額'};
+}
+// 可用額度 HTML（A 子帳才顯示），並標示本筆是否超額
+function quotaBarHTML(){
+  if(!isQuotaControlled()) return '';
+  const pi=poolInfo();
+  const q=pi.avail;
+  const amt=orderAmount();
+  const over = amt > q;
+  const remain = q - amt;
+  const extra = STATE.market==='future'
+    ? `<div class="quota-line sub"><span class="ql-k">期貨權益總值</span><span class="ql-v" style="color:#9bb3d0">${money(PROFIT_A.futEquity)}</span></div>` : '';
+  return `
+  <div class="quota-box ${over?'over':''}">
+    <div class="quota-line">
+      <span class="ql-k">${pi.label}</span>
+      <span class="ql-v">${money(q)}</span>
+    </div>
+    ${extra}
+    <div class="quota-line sub">
+      <span class="ql-k">${pi.amtLabel}</span>
+      <span class="ql-v ${over?'down-c':''}">${money(amt)}</span>
+    </div>
+    <div class="quota-bar"><div class="quota-fill ${over?'over':''}" style="width:${Math.min(100, q>0?amt/q*100:100)}%"></div></div>
+    <div class="quota-foot ${over?'down-c':'flat-c'}">
+      ${over ? `⚠ 超過${pi.label} ${money(amt-q)}，將被系統擋下` : `下單後剩餘 ${money(remain)}`}
+    </div>
+    <div class="quota-formula">${pi.formula}　·　證券／期貨兩池獨立</div>
+  </div>`;
+}
+
+/* 證券下單 */
+function tradeStockHTML(){
+  const t=TRADE;
+  const estCost = Math.round(parseFloat(t.price)*1000*t.qty);
+  return `
+  <div class="risk-line">可現沖 / 盤下不可空 / <b>資:680(60%),券:163(90%)</b></div>
+  <div class="symbol-box">
+    <input id="t-sym" placeholder="輸入代號 / 名稱" value="${t.symbolName?t.symbolName+' '+t.symbol:t.symbol}"/>
+    <button class="clr" id="t-clr">✕</button>
+    <span class="sicon">🔍</span>
+  </div>
+  ${t.showAC?acListHTML():''}
+  <div class="bs-row">
+    <button class="bs-btn buy ${t.bs==='buy'?'on':''}" data-bs="buy">買</button>
+    <button class="bs-btn sell ${t.bs==='sell'?'on':''}" data-bs="sell">賣</button>
+    ${activeSub()==='B' ? '' : `<button class="bs-btn dayt ${t.bs==='daytrade'?'on':''}" data-bs="daytrade">現沖賣</button>`}
+  </div>
+  <div class="opt-row">
+    <button class="opt-pill sq ${t.settle==='現'?'on':''}" data-st="現">現</button>
+    ${activeSub()==='B' ? '' : `<button class="opt-pill sq ${t.settle==='資'?'on':''}" data-st="資">資</button>
+    <button class="opt-pill sq ${t.settle==='券'?'on':''}" data-st="券">券</button>`}
+    <button class="opt-pill flex" id="t-ordtype">${t.ordType}<span class="cc">▾</span></button>
+  </div>
+  <div class="stepper">
+    <button class="pm" data-q="-1">－</button>
+    <div class="val">${t.qty}</div>
+    <button class="pm" data-q="1">＋</button>
+  </div>
+  <div class="kv-mini">庫存：現(-)　資(-)　券(-)</div>
+  <div class="cost-row"><span>交易單位 1000 股</span><span>預估成本：<b>${nf(estCost)}</b></span></div>
+  ${quotaBarHTML()}
+  <div class="stepper price">
+    <button class="pm" data-p="-0.1">－</button>
+    <div class="val">${t.price}</div>
+    <button class="pm" data-p="0.1">＋</button>
+  </div>
+  <div class="pricetag-row">
+    <button class="ptag up">漲停</button>
+    <button class="ptag">平盤</button>
+    <button class="ptag down">跌停</button>
+    <button class="ptag">市價</button>
+    <button class="ptag flash" id="t-flash">⚡ 閃電下單</button>
+  </div>
+  ${ticksHTML()}
+  ${depthHTML()}
+  <div class="provider">本功能由永豐金證券、永豐期貨提供（模擬）</div>
+  <div class="submit-bar">
+    <button class="clear" id="t-clear">清除</button>
+    <button class="go ${t.bs==='buy'?'buy':'sell'}" id="t-go">${t.bs==='buy'?'買進':'賣出'}</button>
+  </div>`;
+}
+function acListHTML(){
+  return `<div class="ac-list">
+    ${AC.slice(0,5).map(a=>`<div class="ac-item" data-code="${a.code}" data-name="${a.n}">
+      <span>${a.n}</span><span class="code">${a.code}</span></div>`).join('')}
+  </div>`;
+}
+function ticksHTML(){
+  const rows=[['13:30:00','85.6','7.70','62'],['13:24:38','85.6','7.70','5'],['13:24:33','85.6','7.70','1']];
+  return rows.map(r=>`<div class="tick-row">
+    <span class="tm">${r[0]}</span><span class="tp">${r[1]}</span>
+    <span class="td">▲${r[2]}</span><span class="tv">${r[3]}</span></div>`).join('');
+}
+function depthHTML(){
+  const buy=[['66934','85.6'],['158','85.5'],['91','85.4']];
+  const sell=[['-','0'],['-','0'],['-','0']];
+  return `<div class="depth">
+    <div class="col">${buy.map(x=>`<div class="d-cell buy"><div class="q">${x[0]}</div><div class="p">${x[1]}</div></div>`).join('')}</div>
+    <div class="col">${sell.map(x=>`<div class="d-cell sell"><div class="p">${x[0]}</div><div class="q">${x[1]}</div></div>`).join('')}</div>
+  </div>`;
+}
+function bindTradeStock(b){
+  const t=TRADE;
+  const sym=$('#t-sym');
+  sym.onfocus=()=>{t.showAC=true;renderTrade(b);};
+  $('#t-clr').onclick=()=>{t.symbolName='';t.symbol='';t.showAC=true;renderTrade(b);$('#t-sym').focus();};
+  b.querySelectorAll('.ac-item').forEach(el=>el.onclick=()=>{
+    t.symbol=el.dataset.code;t.symbolName=el.dataset.name;t.showAC=false;
+    pushHistory({n:el.dataset.name, code:el.dataset.code});
+    renderTrade(b);});
+  b.querySelectorAll('.bs-btn').forEach(el=>el.onclick=()=>{t.bs=el.dataset.bs;renderTrade(b);});
+  b.querySelectorAll('.opt-pill[data-st]').forEach(el=>el.onclick=()=>{t.settle=el.dataset.st;renderTrade(b);});
+  b.querySelectorAll('.pm[data-q]').forEach(el=>el.onclick=()=>{t.qty=Math.max(1,t.qty+ +el.dataset.q);renderTrade(b);});
+  b.querySelectorAll('.pm[data-p]').forEach(el=>el.onclick=()=>{t.price=(Math.max(0,parseFloat(t.price)+ +el.dataset.p)).toFixed(1);renderTrade(b);});
+  $('#t-flash').onclick=()=>{t.flash=true;renderTrade(b);};
+  $('#t-clear').onclick=()=>{t.qty=1;renderTrade(b);};
+  $('#t-go').onclick=()=>confirmStockOrder();
+}
+
+/* 期貨下單 */
+function tradeFutureHTML(){
+  const t=TRADE;
+  return `
+  <div class="symbol-box" style="margin-top:10px">
+    <input id="tf-sym" placeholder="輸入期貨代號" value="台股指數096"/>
+    <span class="sicon">🔍</span>
+  </div>
+  <div class="bs2-row">
+    <button class="bs-btn buy ${t.futBS==='buy'?'on':''}" data-fbs="buy">買</button>
+    <button class="bs-btn sell ${t.futBS==='sell'?'on':''}" data-fbs="sell">賣</button>
+  </div>
+  <div class="fut-opt">
+    <button class="opt-pill ${t.futOpen==='auto'?'on':''}" data-fo="auto">自動</button>
+    <button class="opt-pill ${t.futOpen==='open'?'on':''}" data-fo="open">新倉</button>
+    <button class="opt-pill ${t.futOpen==='close'?'on':''}" data-fo="close">平倉</button>
+    <button class="opt-pill ${t.futOpen==='day'?'on':''}" data-fo="day">當沖</button>
+    <button class="opt-pill flex" id="tf-type">${t.futType}<span class="cc">▾</span></button>
+  </div>
+  <div class="stepper">
+    <button class="pm" data-fq="-1">－</button><div class="val">${t.futQty}</div><button class="pm" data-fq="1">＋</button>
+  </div>
+  <div class="kv-mini">未平倉：(-)</div>
+  <div class="cost-row" style="padding-top:14px"><span></span><span>預估保證金：<b>${nf(526000*t.futQty)}</b></span></div>
+  ${quotaBarHTML()}
+  <div class="stepper price">
+    <button class="pm" data-fp="-1">－</button><div class="val">${t.futPrice}</div><button class="pm" data-fp="1">＋</button>
+  </div>
+  <div class="pricetag-row">
+    <button class="ptag">限價</button>
+    <button class="ptag">市價</button>
+    <button class="ptag flash" id="tf-flash">⚡ 閃電下單</button>
+  </div>
+  ${futTicksHTML()}
+  ${futDepthHTML()}
+  <div class="provider">本功能由永豐金證券、永豐期貨提供（模擬）</div>
+  <div class="submit-bar">
+    <button class="clear" id="tf-clear">清除</button>
+    <button class="go ${t.futBS==='buy'?'buy':'sell'}" id="tf-go">${t.futBS==='buy'?'買進':'賣出'}</button>
+  </div>`;
+}
+function futTicksHTML(){
+  const rows=[['09:33:53','41670','1279','1'],['09:29:54','41688','1297','1'],['09:29:54','41658','1267','1']];
+  return rows.map(r=>`<div class="tick-row">
+    <span class="tm">${r[0]}</span><span class="tp" style="background:none;color:var(--up);font-size:18px;padding:0">${r[1]}</span>
+    <span class="td" style="margin-left:auto">▲${r[2]}</span><span class="tv">${r[3]}</span></div>`).join('');
+}
+function futDepthHTML(){
+  const buy=[['1','40888'],['1','40444'],['1','40011'],['1','36352'],['0','-']];
+  const sell=[['41800','1'],['43434','1'],['-','0'],['-','0'],['-','0']];
+  return `<div class="depth">
+    <div class="col">${buy.map(x=>`<div class="d-cell buy"><div class="q">${x[0]}</div><div class="p">${x[1]}</div></div>`).join('')}
+      <div style="text-align:center;color:#9a9a9e;padding-top:4px">4</div></div>
+    <div class="col">${sell.map(x=>`<div class="d-cell sell"><div class="p">${x[0]}</div><div class="q">${x[1]}</div></div>`).join('')}
+      <div style="text-align:center;color:#9a9a9e;padding-top:4px">2</div></div>
+  </div>`;
+}
+function bindTradeFuture(b){
+  const t=TRADE;
+  b.querySelectorAll('.bs-btn[data-fbs]').forEach(el=>el.onclick=()=>{t.futBS=el.dataset.fbs;renderTrade(b);});
+  b.querySelectorAll('.opt-pill[data-fo]').forEach(el=>el.onclick=()=>{t.futOpen=el.dataset.fo;renderTrade(b);});
+  b.querySelectorAll('.pm[data-fq]').forEach(el=>el.onclick=()=>{t.futQty=Math.max(1,t.futQty+ +el.dataset.fq);renderTrade(b);});
+  b.querySelectorAll('.pm[data-fp]').forEach(el=>el.onclick=()=>{t.futPrice=String(Math.max(0,parseInt(t.futPrice)+ +el.dataset.fp));renderTrade(b);});
+  $('#tf-flash').onclick=()=>{t.flash=true;renderTrade(b);};
+  $('#tf-clear').onclick=()=>{t.futQty=1;renderTrade(b);};
+  $('#tf-go').onclick=()=>confirmFutureOrder();
+}
+
+/* 閃電下單視圖 */
+function renderFlash(b){
+  const cur='104.0', code='9958', name='世紀鋼';
+  const ladder=[107.5,107.0,106.5,106.0,105.5,105.0,104.5,104.0,103.5,103.0,102.5,102.0,101.5,101.0,100.5];
+  const askQ={106.5:27,106.0:13,105.5:59,105.0:27,104.5:11};
+  const bidQ={104.0:34,103.5:140,103.0:191,102.5:169,102.0:107};
+  b.innerHTML = marketTabsHTML() + `
+    <div class="flash-head">
+      <div class="flash-title">
+        <span class="ic l1">‹</span><span class="ic l2">👤</span>
+        ${name} ${code} ▾
+        <span class="ic r1">📋</span><span class="ic r2">⋯</span>
+      </div>
+      <div class="flash-note">本頁面為閃電下單模式，點擊價格將會送出該價格之委託單</div>
+      <div class="flash-stat">
+        <span>13:30:00</span>
+        <span>成交價：<span class="g">${cur}s</span></span>
+        <span>漲跌：<span class="g">▼1.50</span></span>
+        <span>成交量：2607</span>
+      </div>
+    </div>
+    <div class="flash-grid">
+      <div class="fg-head">
+        <div class="col-up"><span class="x">✕</span>刪買</div>
+        <div class="col-up"><span class="x">▲</span>漲停買</div>
+        <div><span class="x">▬</span>五檔置中</div>
+        <div class="col-dn"><span class="x">▼</span>跌停賣</div>
+        <div class="col-dn"><span class="x">✕</span>刪賣</div>
+      </div>
+      ${ladder.map(p=>{
+        const isCur=Math.abs(p-104.0)<0.01;
+        const above=p>104.0;
+        return `<div class="fg-row" data-p="${p}">
+          <div class="fg-bidbg"></div>
+          <div class="fg-buyq">${bidQ[p]?bidQ[p]:''}</div>
+          <div class="fg-mid ${above?'upc':'dnc'} ${isCur?'cur':''}">${p.toFixed(1)}</div>
+          <div class="fg-sellq">${askQ[p]?askQ[p]:''}</div>
+          <div class="fg-askbg"></div>
+        </div>`;}).join('')}
+    </div>
+    <div class="flash-foot">
+      <div class="ff">現股 ▾</div>
+      <div class="ff">ROD ▾</div>
+      <div class="ff step">－　<b style="color:#fff;font-size:18px">1</b>　＋</div>
+      <div class="ff" id="flash-exit">返回</div>
+    </div>`;
+  bindMarketTabs(b);
+  b.querySelectorAll('.fg-row').forEach(el=>el.onclick=()=>{
+    const p=el.dataset.p;
+    openSheet({
+      title:'閃電下單確認',
+      desc:`${name} ${code}\n以 ${p} 送出委託單（現股 / ROD / 1 張）`,
+      recap:[['商品',`${name} ${code}`],['價格',p],['類別','現股 ROD'],['數量','1 張'],['下單帳號',acctName()]],
+      okText:'送出', okClass:'',
+      onOk:()=>{toast('委託已送出（模擬）');}
+    });
+  });
+  $('#flash-exit').onclick=()=>{TRADE.flash=false;renderTrade(b);};
+}
+
+function confirmStockOrder(){
+  const t=TRADE;
+  const estCost=Math.round(parseFloat(t.price)*1000*t.qty);
+  const isBuy=t.bs==='buy';
+  // B 丙種限制：不可融資/融券、不可做空（融券/現沖賣）
+  if(activeSub()==='B'){
+    if(t.settle==='券' || t.bs==='daytrade'){
+      toast('B 丙種帳戶不可融券/做空', false); return;
+    }
+    if(t.settle==='資'){
+      toast('B 丙種不分融資融券，請以現股下單', false); return;
+    }
+  }
+  // A 子帳額度控管：買進（增加部位）時，下單金額不可超過「證券可下單額度」
+  if(isQuotaControlled() && isBuy){
+    const q=PROFIT_A.secQuota;
+    if(estCost > q){
+      toast(`下單金額 ${money(estCost)} 超過證券可下單額度 ${money(q)}，無法送出`, false);
+      return;
+    }
+  }
+  openSheet({
+    title:(isBuy?'買進':'賣出')+'確認',
+    desc:`請確認以下委託內容${activeSub()==='A'&&isBuy?'\n（A 子帳使用平台本金下單，損益歸 A 子帳）':''}`,
+    recap:[
+      ['商品',`${t.symbolName||''} ${t.symbol}`],
+      ['買賣',isBuy?'買進':(t.bs==='daytrade'?'現沖賣':'賣出')],
+      ['交割',t.settle+'股'],
+      ['類別',t.ordType],
+      ['價格',t.price],
+      ['數量',t.qty+' 張'],
+      ['預估成本',money(estCost)],
+      ...(isQuotaControlled()&&isBuy?[['證券可下單額度',money(PROFIT_A.secQuota)],['下單後剩餘',money(PROFIT_A.secQuota-estCost)]]:[]),
+      ['下單帳號',acctName()],
+      ['帳號類型',activeSub()==='A'?'A 交易員（平台本金）':'B 丙種（保證金）'],
+    ],
+    okText:isBuy?'確認買進':'確認賣出', okClass:isBuy?'':'sell',
+    onOk:()=>{toast('委託已送出（模擬）');setTimeout(()=>{STATE.tab='order';render();},400);}
+  });
+}
+function confirmFutureOrder(){
+  const t=TRADE;
+  // B 丙種不可期貨交易
+  if(activeSub()==='B'){
+    toast('B 丙種帳戶不可進行期貨交易', false);
+    return;
+  }
+  const isBuy=t.futBS==='buy';
+  const openMap={auto:'自動',open:'新倉',close:'平倉',day:'當沖'};
+  const addsExposure = t.futOpen==='open' || t.futOpen==='auto'; // 新倉/自動 視為增加部位
+  const estMargin=526000*t.futQty;
+  if(isQuotaControlled() && addsExposure){
+    const q=PROFIT_A.futAvailMargin;
+    if(estMargin > q){
+      toast(`所需保證金 ${money(estMargin)} 超過期貨可用保證金 ${money(q)}，無法送出`, false);
+      return;
+    }
+  }
+  openSheet({
+    title:(isBuy?'買進':'賣出')+'確認',
+    desc:'請確認以下期貨委託內容',
+    recap:[
+      ['商品','台股指數096'],
+      ['買賣',isBuy?'買進':'賣出'],
+      ['倉別',openMap[t.futOpen]],
+      ['類別',t.futType],
+      ['價格',t.futPrice],
+      ['數量',t.futQty+' 口'],
+      ['預估保證金',money(estMargin)],
+      ...(isQuotaControlled()&&addsExposure?[['期貨可用保證金',money(PROFIT_A.futAvailMargin)],['下單後剩餘',money(PROFIT_A.futAvailMargin-estMargin)]]:[]),
+      ['下單帳號',acctName()],
+      ['帳號類型',activeSub()==='A'?'A 交易員（平台本金）':'B 丙種（保證金）'],
+    ],
+    okText:isBuy?'確認買進':'確認賣出', okClass:isBuy?'':'sell',
+    onOk:()=>{toast('委託已送出（模擬）');setTimeout(()=>{STATE.tab='order';render();},400);}
+  });
+}
+
+/* ---------- 委託 ---------- */
+let ORDER_FILTER='all'; // all deletable
+function renderOrders(b){
+  const isFut=STATE.market==='future';
+  const rows=isFut?ORDERS_FUT:ORDERS_STOCK;
+  const A = activeSub()==='A';
+  b.innerHTML = marketTabsHTML() + `
+    <div class="acct-row"><span class="badge">${A?'A':'B'}</span>
+      <span>${acctName()}</span><span class="caret">▾</span></div>
+    <div class="subhead">
+      <div class="sh ${ORDER_FILTER==='all'?'on':''}" data-f="all">全部委託</div>
+      <div class="sh ${ORDER_FILTER==='deletable'?'on':''}" data-f="deletable">可刪改</div>
+    </div>
+    <div class="ts-row"><span>2026/05/21 10:11:46</span><span>⋯</span></div>
+    <div class="list-head"><span class="clear-all">全刪</span><span style="flex:1">商品/類別</span>
+      <span style="width:120px;text-align:center">有效/成交</span><span style="width:90px;text-align:right">委託價</span><span style="width:26px"></span></div>
+    ${rows.filter(r=>ORDER_FILTER==='all'||r.delible).map((r,i)=>`
+      <div class="order-item">
+        <span class="trash" ${r.delible?`data-del="${i}"`:''}>${r.delible?'🗑':''}</span>
+        <div class="oi-main">
+          <div class="oi-name">${r.nm}</div>
+          <div class="oi-type">${r.type}</div>
+        </div>
+        <div class="oi-qty">
+          <div class="${r.eff!=='-'?'hl':''}">${r.eff}</div>
+          <div class="${r.deal!=='-'?'hl':''}">${r.deal}</div>
+        </div>
+        <div class="oi-price">${r.price}</div>
+        <div class="oi-caret">▾</div>
+      </div>`).join('')}
+    ${rows.filter(r=>ORDER_FILTER==='all'||r.delible).length===0?'<div class="empty">目前沒有可刪改的委託</div>':''}
+  `;
+  bindMarketTabs(b);
+  b.querySelectorAll('.sh').forEach(el=>el.onclick=()=>{ORDER_FILTER=el.dataset.f;renderOrders(b);});
+  b.querySelectorAll('.trash[data-del]').forEach(el=>el.onclick=()=>{
+    const r=rows[+el.dataset.del];
+    openSheet({title:'刪除委託',desc:`確認刪除這筆委託？`,
+      recap:[['商品',r.nm],['類別',r.type],['委託價',r.price]],
+      okText:'刪除委託',okClass:'sell',
+      onOk:()=>{toast('委託已刪除（模擬）');}});
+  });
+}
+
+/* ---------- 成交 ---------- */
+let DEAL_VIEW='detail'; // summary detail
+function renderDeals(b){
+  const isFut=STATE.market==='future';
+  const A = activeSub()==='A';
+  const data=isFut?DEALS_FUT:DEALS_STOCK;
+  b.innerHTML = marketTabsHTML() + `
+    <div class="acct-row"><span class="badge">${A?'A':'B'}</span>
+      <span>${acctName()}</span><span class="caret">▾</span></div>
+    <div class="subhead">
+      <div class="sh ${DEAL_VIEW==='summary'?'on':''}" data-v="summary">彙總</div>
+      <div class="sh ${DEAL_VIEW==='detail'?'on':''}" data-v="detail">明細</div>
+    </div>
+    <div class="ts-row"><span>2026/05/21 ${DEAL_VIEW==='detail'?'16:59:25':'10:12:01'}</span><span>⋯</span></div>
+    <div class="list-head"><span style="flex:1">商品/類別</span>
+      <span style="width:110px;text-align:right">成交${DEAL_VIEW==='summary'?'均':'單'}價/現價</span>
+      <span style="width:90px;text-align:right">成交數量${isFut?'/盤別':''}</span></div>
+    ${data.map((d,i)=>`
+      <div class="deal-item">
+        <div class="deal-top" data-i="${i}">
+          <div class="d-name"><div class="nm">${d.nm}</div><div class="ty ${d.tone}">${d.ty}</div></div>
+          <div class="d-price"><div class="a">${d.price}</div><div class="b">${d.cur}</div></div>
+          <div class="d-qty">${d.qty}${isFut&&d.plate?'<br><span style="color:#8a8a8a;font-size:13px">'+d.plate+'</span>':''}</div>
+          <div class="d-caret">${DEAL_VIEW==='detail'?'⌃':''}</div>
+        </div>
+        ${DEAL_VIEW==='detail'?`<div class="deal-detail">書號：${d.book}　${d.t}</div>`:''}
+      </div>`).join('')}
+  `;
+  bindMarketTabs(b);
+  b.querySelectorAll('.sh').forEach(el=>el.onclick=()=>{DEAL_VIEW=el.dataset.v;renderDeals(b);});
+}
+
+/* =========================================================
+   確認面板（二次確認 / 滑動確認）
+   ========================================================= */
+function openSheet({title, desc, recap, okText, okClass, onOk, swipe, options, current, onPick}){
+  const mask=document.createElement('div');
+  mask.className='mask';
+  mask.innerHTML=`<div class="sheet">
+    <div class="grip"></div>
+    <h3>${title}</h3>
+    ${desc?`<div class="desc">${desc}</div>`:''}
+    ${recap?`<div class="recap">${recap.map(r=>`<div class="r"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`).join('')}</div>`:''}
+    ${options?`<div class="opt-pick">${options.map(o=>`
+        <button class="opt-pick-row ${o.sa===current?'on':''}" data-sa="${o.sa}">
+          <span class="opt-badge">${o.sa}</span>
+          <span class="opt-meta"><span class="opt-name">${o.name}</span><span class="opt-note">${o.note}</span></span>
+          <span class="opt-check">${o.sa===current?'✓':''}</span>
+        </button>`).join('')}</div>
+      <button class="sheet-cancel" style="width:100%;height:48px;border-radius:12px;background:#262628;color:#ddd;font-weight:700;font-size:16px">取消</button>`
+    :swipe?`<div class="swipe" id="sw"><div class="fill" id="sw-fill"></div><div class="track-txt">滑動以${okText}　→</div><div class="knob" id="sw-knob">→</div></div>
+       <button class="sheet-cancel" style="width:100%;height:46px;border-radius:12px;background:#262628;color:#ddd;font-weight:700;font-size:16px">取消</button>`
+     :`<div class="sheet-btns">
+        <button class="cancel">取消</button>
+        <button class="ok ${okClass||''}">${okText||'確認'}</button>
+      </div>`}
+  </div>`;
+  document.body.appendChild(mask);
+  const close=()=>mask.remove();
+  mask.onclick=e=>{if(e.target===mask)close();};
+  if(options){
+    $('.sheet-cancel',mask).onclick=close;
+    mask.querySelectorAll('.opt-pick-row').forEach(el=>el.onclick=()=>{
+      close(); onPick && onPick(el.dataset.sa);
+    });
+  }else if(swipe){
+    $('.sheet-cancel',mask).onclick=close;
+    setupSwipe(mask, ()=>{close();onOk&&onOk();});
+  }else{
+    $('.cancel',mask).onclick=close;
+    $('.ok',mask).onclick=()=>{close();onOk&&onOk();};
+  }
+}
+function setupSwipe(mask, done){
+  const sw=$('#sw',mask), knob=$('#sw-knob',mask), fill=$('#sw-fill',mask);
+  const max=()=>sw.clientWidth-knob.clientWidth-8;
+  let dragging=false, startX=0, x=0;
+  const move=(cx)=>{
+    x=Math.max(0,Math.min(max(),cx-startX));
+    knob.style.left=(4+x)+'px';fill.style.width=(x+knob.clientWidth)+'px';
+    if(x>=max()-2){dragging=false;sw.classList.add('done');knob.textContent='✓';
+      $('.track-txt',mask).textContent='已確認';setTimeout(done,250);}
+  };
+  const start=(cx)=>{dragging=true;startX=cx-x;};
+  const end=()=>{if(!dragging)return;dragging=false;if(x<max()-2){x=0;knob.style.left='4px';fill.style.width='0';}};
+  knob.addEventListener('touchstart',e=>start(e.touches[0].clientX));
+  knob.addEventListener('mousedown',e=>start(e.clientX));
+  document.addEventListener('touchmove',e=>{if(dragging){move(e.touches[0].clientX);e.preventDefault();}},{passive:false});
+  document.addEventListener('mousemove',e=>{if(dragging)move(e.clientX);});
+  document.addEventListener('touchend',end);
+  document.addEventListener('mouseup',end);
+}
+
+/* =========================================================
+   庫存（持倉列表）— 外觀參考券商，內容中性（A 平台本金 / B 保證金＋配資）
+   ========================================================= */
+let INV_STOCK_FILTER='all'; // all cash margin short
+function renderInventory(b){
+  const isFut = STATE.market==='future';
+  const A = activeSub()==='A';
+  let list = INVENTORY.filter(i=> isFut ? i.kind==='future' : i.kind==='stock');
+  // B 丙種：證券只有現股（配資），不分融資融券、無融券
+  if(!isFut && !A) list = list.filter(i=>i.tt==='cash');
+  // A 證券：可用類別子篩選
+  const showStockFilter = !isFut && A;
+  if(showStockFilter && INV_STOCK_FILTER!=='all') list=list.filter(i=>i.tt===INV_STOCK_FILTER);
+  const refSum = isFut ? INV_REF_PNL_FUT : INV_REF_PNL_STOCK;
+  const refDir = refSum.startsWith('-') ? 'down' : 'up';
+  // 類別樣式：融券=做空（青色標籤）、融資=黃標、現股=灰
+  const catClass = (i)=>{
+    if(i.kind==='future') return i.side==='sell'?'cat-short':'cat-margin';
+    return i.tt==='short'?'cat-short':i.tt==='margin'?'cat-margin':'cat-cash';
+  };
+  const filters=[['all','全部'],['cash','現股'],['margin','融資'],['short','融券']];
+  b.innerHTML = marketTabsHTML() + `
+    <div class="acct-row clickable" id="inv-acct"><span class="badge">${A?'A':'B'}</span>
+      <span>${acctName()}</span>${STATE.role==='AB'?'<span class="caret">▾</span>':''}</div>
+    ${showStockFilter?`<div class="inv-filter">
+      ${filters.map(f=>`<button class="invf ${INV_STOCK_FILTER===f[0]?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join('')}
+    </div>`:''}
+    <div class="ts-row"><span>${nowStr()}</span><span>⋯</span></div>
+    <div class="list-head" style="padding-left:14px">
+      <span style="flex:1">商品/類別</span>
+      <span style="width:110px;text-align:right">${isFut?'現價/口數':'昨餘/今餘'}</span>
+      <span style="width:120px;text-align:right">均價/參考損益</span></div>
+    ${list.length? list.map(i=>`
+      <div class="inv2-row" data-code="${i.code}" data-name="${i.n}" data-kind="${i.kind}">
+        <div class="inv2-l">
+          <div class="inv2-n">${i.n}</div>
+          <div class="inv2-cat ${catClass(i)}">${i.cat}${i.tt==='short'?' ▾做空':''}</div>
+        </div>
+        <div class="inv2-m">
+          <div class="inv2-px ${dirClass(i.dir)}">${i.px}${isFut?'':'s'}</div>
+          <div class="inv2-qty">${isFut?i.qty:(i.yQty+' / '+i.qty)}</div>
+        </div>
+        <div class="inv2-r">
+          <div class="inv2-cost">${i.cost}</div>
+          <div class="inv2-pnl ${dirClass(i.pnlDir)}">${i.pnl}</div>
+        </div>
+        <div class="inv2-caret">▾</div>
+      </div>`).join('') : '<div class="empty">目前無庫存部位</div>'}
+    <div class="inv-foot">參考損益：台幣 <b class="${refDir==='down'?'down-c':'up-c'}">${refSum}</b>　<span style="color:#6b6b70;font-size:12px">（參考損益為 APP 試算，前端僅顯示）</span></div>
+  `;
+  bindMarketTabs(b);
+  const ia=$('#inv-acct',b);
+  if(ia && STATE.role==='AB') ia.onclick=()=>openAccountMenu();
+  b.querySelectorAll('.invf').forEach(el=>el.onclick=()=>{INV_STOCK_FILTER=el.dataset.f;renderInventory(b);});
+  b.querySelectorAll('.inv2-row').forEach(el=>el.onclick=()=>{
+    goSymbolInv(el.dataset.code, el.dataset.name, el.dataset.kind);
+  });
+}
+function goSymbolInv(code,name,kind){
+  TRADE.symbol=code; TRADE.symbolName=name;
+  STATE.tab='trade'; STATE.market = kind==='future'?'future':'stock';
+  render();
+}
+function nowStr(){
+  const d=new Date();
+  const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+/* =========================================================
+   帳務內容（保證金 / 分潤）— 由 openAccountReport overlay 呼叫
+   ========================================================= */
+
+/* B 丙種：七個欄位 + 風控 */
+function accountB(){
+  const m=MARGIN_B;
+  const ratio=Math.min(100,Math.round(m.netValue/m.threshold*100));
+  return `
+  ${m.needCall?`<div class="card warn">
+    <h3>⚠ 保證金不足，需補保 <span class="pill">追繳中</span></h3>
+    <div class="bignum"><div class="n up-c">${money(fmtCeilWan(m.shortfall))}</div><div class="l">需補保金額（顯示無條件進位至萬）</div></div>
+    <div class="note-line">淨值低於門檻，請於<b style="color:#ff6b7a">隔日開盤前（08:45）</b>補足，逾時將進入強制平倉程序。強制平倉為交易員人工逐檔下單。</div>
+    <button class="btn-gold" id="b-addmargin">前往補繳保證金</button>
+  </div>`:`<div class="card gold">
+    <h3>✓ 保證金狀態正常</h3>
+    <div class="bignum"><div class="n gold">${money(m.available)}</div><div class="l">可用資金（淨值超過門檻、可申請出金）</div></div>
+  </div>`}
+
+  <div class="card">
+    <h3>保證金明細（B 丙種子帳）</h3>
+    <div class="kvgrid">
+      <div class="kv"><div class="k">已投入金額</div><div class="v">${money(m.invested)}</div></div>
+      <div class="kv"><div class="k">目前保證金</div><div class="v">${money(m.margin)}</div></div>
+      <div class="kv"><div class="k">累計利息（本月）</div><div class="v dn">${money(m.accrued)}</div></div>
+      <div class="kv"><div class="k">保證金淨值</div><div class="v">${money(m.netValue)}</div></div>
+      <div class="kv"><div class="k">最低保證金需求</div><div class="v">${money(m.threshold)}</div></div>
+      <div class="kv"><div class="k">${m.needCall?'需補保金額':'可用資金'}</div>
+        <div class="v ${m.needCall?'up':'gold'}">${money(m.needCall?fmtCeilWan(m.shortfall):m.available)}</div></div>
+    </div>
+    <div class="mini-bar">
+      <div class="seg" style="width:${ratio}%;background:${m.needCall?'var(--up)':'var(--gold)'}"></div>
+      <div class="seg" style="flex:1;background:#222"></div>
+    </div>
+    <div class="note-line">淨值 / 門檻 ≈ ${ratio}%　·　門檻 = 已投入 × 20%（固定）</div>
+    <div class="note-line">配資槓桿 5 倍｜部位市值上限（額度）= 保證金 × 5 = <b style="color:#cdbd86">${money(m.quota)}</b>，於買進當下控管。</div>
+    <div class="note-line">利率：萬分之四／日（以實際買入總額計），日息 ${money(dailyInterest(m.invested))}，月底自動扣除。目前累計 ${m.days} 日。</div>
+  </div>
+
+  <div class="card">
+    <h3>持倉明細</h3>
+    <div class="kvgrid">
+      <div class="kv full"><div class="k">台積電 2330　現股</div><div class="v">1 張　市值 ${money(2230000)}</div></div>
+      <div class="kv full"><div class="k">中鋼 2002　現股</div><div class="v">6 張　市值 ${money(109200)}</div></div>
+    </div>
+    <div class="note-line">＊強制平倉時由交易員人工逐檔下單，系統提供持倉佔當日成交量比例與建議賣出張數作參考。</div>
+  </div>
+
+  <button class="btn-gold ghost" id="b-withdraw" style="margin:4px 16px 18px;width:calc(100% - 32px)" ${m.needCall?'disabled':''}>
+    申請出金（上限 ${money(m.available)}）</button>
+  <div style="height:8px"></div>`;
+}
+
+/* A 交易員帳務：依文檔分潤模型，依生命週期分組（未分配→結算→出金）。不顯示拆帳比例！ */
+function accountA(){
+  const p=PROFIT_A;
+  const last=p.settlements[0];
+  return `
+  <!-- 卡片1：獎金餘額（出金由後台辦理，A 不可自行申請） -->
+  <div class="card gold">
+    <h3>可出金獎金餘額</h3>
+    <div class="bignum"><div class="n gold">${money(p.withdrawable)}</div>
+      <div class="l">已結算業績獎金 − 已提領</div></div>
+    <div class="backend-note">
+      <span class="bn-ic">🏦</span>
+      <div>獎金出金由<b style="color:#cdbd86">平台後台統一辦理</b>，A 交易員無法自行申請出金。出金進度與紀錄可於下方「獎金出金歷史」查看。</div>
+    </div>
+  </div>
+
+  <!-- 卡片2：本期績效（尚未結算前） -->
+  <div class="card">
+    <h3>本期績效　<span class="pill" style="background:rgba(245,194,69,.16);color:var(--navbar)">未結算</span></h3>
+    <div class="kvgrid">
+      <div class="kv"><div class="k">平台分配本金（不可領）</div><div class="v">${money(p.principal)}</div></div>
+      <div class="kv"><div class="k">累計已實現損益</div><div class="v up">${money(p.realized)}</div></div>
+      <div class="kv"><div class="k">歷史最高水位</div><div class="v">${money(p.highWater)}</div></div>
+      <div class="kv"><div class="k">本期未分配損益</div><div class="v gold">${money(p.distributable)}</div></div>
+      <div class="kv full"><div class="k">未實現浮盈（僅顯示 · 不納入結算）</div><div class="v" style="color:#8a8a8a">${money(p.unrealized)}</div></div>
+    </div>
+    <div class="note-line">本期未分配損益 = 已實現 − 高水位 = <b style="color:#cdbd86">${money(p.distributable)}</b>，為平台<b style="color:#cdbd86">尚未結算拆帳前</b>的可分潤基數。</div>
+    <div class="note-line">結算只認<b style="color:#cdbd86">已實現損益</b>；未實現浮盈須先了結部位實現後才計入。拆帳比例由平台後台維護、<b style="color:#cdbd86">不對交易員揭露</b>。</div>
+  </div>
+
+  <!-- 卡片2.3：分配本金（兩池） -->
+  <div class="card">
+    <h3>分配本金（後台設定）</h3>
+    <div class="kvgrid">
+      <div class="kv"><div class="k">證券資金</div><div class="v">${money(p.secFund)}</div></div>
+      <div class="kv"><div class="k">期貨劃撥保證金</div><div class="v">${money(p.futMargin)}</div></div>
+      <div class="kv full"><div class="k">分配本金合計</div><div class="v gold">${money(p.principal)}</div></div>
+    </div>
+    <div class="note-line">A 分配本金 = 證券資金 + 期貨劃撥保證金；兩池<b style="color:#cdbd86">下單控管獨立、互不流用</b>，由管理員設定/調整。</div>
+  </div>
+
+  <!-- 卡片2.5a：證券可下單額度 -->
+  <div class="card gold">
+    <h3>證券可下單額度</h3>
+    <div class="bignum"><div class="n gold">${money(p.secQuota)}</div>
+      <div class="l">證券新下單金額 ≤ 此額度 才放行</div></div>
+    <div class="kvgrid">
+      <div class="kv"><div class="k">＋ 證券資金</div><div class="v" style="font-size:16px">${money(p.secFund)}</div></div>
+      <div class="kv"><div class="k">＋ 證券已實現</div><div class="v up" style="font-size:16px">${money(p.secRealized)}</div></div>
+      <div class="kv"><div class="k">＋ 證券浮動損益</div><div class="v ${p.secFloat>=0?'up':'dn'}" style="font-size:16px">${money(p.secFloat)}</div></div>
+      <div class="kv"><div class="k">－ 證券部位市值</div><div class="v" style="font-size:16px">${money(p.secPosValue)}</div></div>
+      <div class="kv full"><div class="k">－ 證券凍結（掛單＋T+2交割款）</div><div class="v" style="font-size:16px">${money(p.secFrozen)}</div></div>
+    </div>
+  </div>
+
+  ${p.hasFuture?`
+  <!-- 卡片2.5b：期貨可用保證金（A 有期貨交易才顯示） -->
+  <div class="card gold">
+    <h3>期貨可用保證金</h3>
+    <div class="bignum"><div class="n gold">${money(p.futAvailMargin)}</div>
+      <div class="l">期貨新單所需保證金 ≤ 此額度 才放行</div></div>
+    <div class="kvgrid">
+      <div class="kv"><div class="k">＋ 期貨劃撥保證金</div><div class="v" style="font-size:16px">${money(p.futMargin)}</div></div>
+      <div class="kv"><div class="k">＋ 期貨已實現</div><div class="v up" style="font-size:16px">${money(p.futRealized)}</div></div>
+      <div class="kv"><div class="k">＋ 期貨浮動損益</div><div class="v ${p.futFloat>=0?'up':'dn'}" style="font-size:16px">${money(p.futFloat)}</div></div>
+      <div class="kv"><div class="k">－ 已用保證金（持倉原始）</div><div class="v" style="font-size:16px">${money(p.futUsedMargin)}</div></div>
+      <div class="kv"><div class="k">－ 掛單凍結保證金</div><div class="v" style="font-size:16px">${money(p.futFrozen)}</div></div>
+      <div class="kv full"><div class="k">期貨權益總值（劃撥＋期貨損益）</div><div class="v" style="font-size:16px;color:#9bb3d0">${money(p.futEquity)}</div></div>
+    </div>
+  </div>`:''}
+
+  <!-- 卡片2.6：合併（風控/分潤） -->
+  <div class="card">
+    <h3>合併計算（風控／分潤）</h3>
+    <div class="kvgrid">
+      <div class="kv"><div class="k">每日損益（風控）</div><div class="v ${p.dailyPnl>=0?'up':'dn'}">${money(p.dailyPnl)}</div></div>
+      <div class="kv"><div class="k">總已實現損益（分潤）</div><div class="v up">${money(p.realized)}</div></div>
+    </div>
+    <div class="note-line">每日損益 = 股票損益 + 期貨損益（風控合併）。總已實現 = 證券已實現 + 期貨已實現，<b style="color:#cdbd86">分潤以「總已實現」跑高水位線與拆帳</b>。</div>
+  </div>
+
+  <!-- 卡片3：結算後（拆帳結果） -->
+  <div class="card">
+    <h3>結算後累計</h3>
+    <div class="kvgrid">
+      <div class="kv"><div class="k">累計已結算獎金</div><div class="v gold">${money(p.settledTotal)}</div></div>
+      <div class="kv"><div class="k">已提領獎金</div><div class="v">${money(p.withdrawnTotal)}</div></div>
+      <div class="kv"><div class="k">最近結算日</div><div class="v" style="font-size:16px">${last.date}</div></div>
+      <div class="kv"><div class="k">該次獎金</div><div class="v gold">+${nf(last.bonus)}</div></div>
+    </div>
+    <div class="note-line">結算由平台主動觸發；結算後高水位推升至當下已實現損益，<b style="color:#cdbd86">須再賺超過新高水位</b>才有新的可分潤。結算後的獎金<b style="color:#cdbd86">由平台後台統一辦理出金</b>。</div>
+  </div>
+
+  <!-- 卡片4：獎金出金歷史 -->
+  <div class="card">
+    <h3>獎金出金歷史</h3>
+    <div class="hist-table">
+      <div class="ht-head"><span>日期</span><span>金額</span><span>狀態</span></div>
+      ${p.bonusWithdrawals.length? p.bonusWithdrawals.map(w=>`
+        <div class="ht-row"><span>${w.date}</span><span class="gold-c">${money(w.amt)}</span>
+          <span class="${w.status==='已匯款'?'down-c':'flat-c'}">${w.status}</span></div>`).join('')
+        : '<div class="ht-empty">尚無出金紀錄</div>'}
+    </div>
+  </div>
+
+  <!-- 卡片5：結算歷史明細 -->
+  <div class="card">
+    <h3>結算歷史明細</h3>
+    <div class="hist-table">
+      <div class="ht-head s5"><span>結算日</span><span>當時已實現</span><span>水位(前→後)</span><span>我的獎金</span></div>
+      ${p.settlements.map(s=>`
+        <div class="ht-row s5"><span>${s.date}</span><span>${nf(s.realizedAt)}</span>
+          <span style="font-size:13px">${nf(s.hwBefore)}→${nf(s.hwAfter)}</span>
+          <span class="gold-c">+${nf(s.bonus)}</span></div>`).join('')}
+    </div>
+    <div class="note-line">＊平台份額（拆帳後另一份）為平台收益、不可領，且拆帳比例不對交易員揭露。</div>
+  </div>
+  <div style="height:14px"></div>`;
+}
+
+function bindAccountActions(b){
+  const m=MARGIN_B;
+  const wb=$('#b-withdraw',b);
+  if(wb) wb.onclick=()=>{STATE.dwTab='withdraw';openDepositWithdraw();};
+  const am=$('#b-addmargin',b);
+  if(am) am.onclick=()=>{STATE.dwTab='deposit';openDepositWithdraw();};
+  // A 交易員無自行出金（由後台辦理），故不綁定 a-withdraw
+}
+
+/* =========================================================
+   出入金申請（全頁覆蓋）
+   ========================================================= */
+function openDepositWithdraw(){
+  const A=activeSub()==='A';
+  const overlay=document.createElement('div');
+  overlay.className='screen';
+  overlay.style.cssText='position:fixed;inset:0;max-width:430px;margin:0 auto;background:#000;z-index:50;display:flex;flex-direction:column;';
+
+  // A 交易員：無入金、無自行出金 → 顯示說明頁
+  if(A){
+    const p=PROFIT_A;
+    overlay.innerHTML=`
+      <div class="topnav"><span class="back" id="dw-back">‹</span>
+        <div class="nav-title">出入金</div></div>
+      <div class="scroll">
+        <div style="padding:6px 16px 0;color:#8a8a8a;font-size:13px">目前子帳：A 交易員（業績獎金）</div>
+        <div class="card gold" style="margin-top:12px">
+          <h3>可出金獎金餘額</h3>
+          <div class="bignum"><div class="n gold">${money(p.withdrawable)}</div>
+            <div class="l">已結算業績獎金 − 已提領</div></div>
+          <div class="backend-note">
+            <span class="bn-ic">🏦</span>
+            <div>A 交易員<b style="color:#cdbd86">無入金</b>、且<b style="color:#cdbd86">不可自行申請出金</b>。獎金出金由<b style="color:#cdbd86">平台後台統一辦理</b>，款項將直接匯入您登記的帳戶。</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>獎金出金歷史</h3>
+          <div class="hist-table">
+            <div class="ht-head"><span>日期</span><span>金額</span><span>狀態</span></div>
+            ${p.bonusWithdrawals.length? p.bonusWithdrawals.map(w=>`
+              <div class="ht-row"><span>${w.date}</span><span class="gold-c">${money(w.amt)}</span>
+                <span class="${w.status==='已匯款'?'down-c':'flat-c'}">${w.status}</span></div>`).join('')
+              : '<div class="ht-empty">尚無出金紀錄</div>'}
+          </div>
+          <div class="note-line">如需確認出金時程，請聯絡您的管理員。</div>
+        </div>
+        <div style="height:20px"></div>
+      </div>`;
+    $('#dw-back',overlay).onclick=()=>overlay.remove();
+    PHONE.appendChild(overlay);
+    return;
+  }
+
+  // B 丙種：入金/補保 + 出金
+  STATE.dwTab = (STATE.dwTab==='withdraw') ? 'withdraw' : 'deposit';
+  const cap = MARGIN_B.available;
+  const draw=()=>{
+    const dep=STATE.dwTab==='deposit';
+    overlay.innerHTML=`
+      <div class="topnav"><span class="back" id="dw-back">‹</span>
+        <div class="nav-title">出入金申請</div></div>
+      <div class="scroll">
+        <div style="padding:6px 16px 0;color:#8a8a8a;font-size:13px">目前子帳：B 丙種（可用資金）</div>
+        <div class="seg-tabs">
+          <button class="${dep?'on':''}" data-d="deposit">入金 / 補保</button>
+          <button class="${!dep?'on':''}" data-d="withdraw">出金</button>
+        </div>
+        ${dep?depositForm(false):withdrawForm(false,cap)}
+      </div>`;
+    $('#dw-back',overlay).onclick=()=>overlay.remove();
+    overlay.querySelectorAll('.seg-tabs button').forEach(el=>el.onclick=()=>{
+      STATE.dwTab=el.dataset.d;draw();});
+    bindDW(overlay,false,cap);
+  };
+  draw();
+  PHONE.appendChild(overlay);
+}
+function depositForm(A){
+  return `
+    <div class="field-lbl">入金金額（新台幣）</div>
+    <div class="field"><span class="unit">$</span><input id="dw-amt" inputmode="numeric" placeholder="0"/></div>
+    <div class="cap-hint">入金將依「實際到帳金額」由管理員核對後加計，非以申報金額為準。</div>
+    <div class="field-lbl">轉帳後五碼 / 備註</div>
+    <div class="field"><input placeholder="例：帳號末五碼 12345"/></div>
+    <div class="field-lbl">上傳轉帳截圖</div>
+    <div class="upload-box">📷 點擊上傳轉帳截圖<br><span style="font-size:12px">管理員將核對實際到帳金額後確認入金</span></div>
+    <button class="btn-gold" id="dw-submit" style="margin:18px 16px;width:calc(100% - 32px)">送出入金申請</button>
+  `;
+}
+function withdrawForm(A,cap){
+  return `
+    <div class="card gold" style="margin:12px 16px">
+      <h3>${A?'可出金獎金':'可用資金'}</h3>
+      <div class="bignum"><div class="n gold">${money(cap)}</div>
+        <div class="l">${A?'已結算業績獎金（拆帳後那份）':'保證金淨值 − 門檻，可自由動用部分'}</div></div>
+    </div>
+    <div class="field-lbl">出金金額（新台幣）</div>
+    <div class="field"><span class="unit">$</span><input id="dw-amt" inputmode="numeric" placeholder="0"/></div>
+    <div class="cap-hint" id="dw-cap">出金上限 ${money(cap)}（${A?'本金與平台份額不可領':'超過可用資金將被系統擋下'}）</div>
+    <div class="field-lbl">出金銀行帳號</div>
+    <div class="field"><input placeholder="請輸入您本人之銀行帳號"/></div>
+    <div class="cap-hint" style="color:#8a8a8a">為保護您的資金安全，銀行帳號等敏感資料請由您本人輸入。</div>
+    <button class="btn-gold" id="dw-submit" style="margin:18px 16px;width:calc(100% - 32px)">送出出金申請</button>
+  `;
+}
+function bindDW(overlay,A,cap){
+  const amt=$('#dw-amt',overlay);
+  if(amt && STATE.dwTab==='withdraw'){
+    amt.oninput=()=>{
+      const v=parseFloat(amt.value.replace(/,/g,''))||0;
+      const h=$('#dw-cap',overlay);
+      if(v>cap){h.classList.add('bad');h.textContent=`超過可用資金上限 ${money(cap)}，將被系統擋下`;}
+      else{h.classList.remove('bad');h.textContent=`出金上限 ${money(cap)}（${A?'本金與平台份額不可領':'超過可用資金將被系統擋下'}）`;}
+    };
+  }
+  const sub=$('#dw-submit',overlay);
+  if(sub) sub.onclick=()=>{
+    const v=parseFloat((amt&&amt.value||'').replace(/,/g,''))||0;
+    if(v<=0){toast('請輸入金額',false);return;}
+    if(STATE.dwTab==='withdraw'){
+      if(v>cap){toast(`出金不可超過${A?'可出金獎金':'可用資金'} ${money(cap)}`,false);return;}
+      openSheet({
+        title:'出金申請確認',
+        desc:'出金為不可逆操作，請滑動確認送出申請。',
+        recap:[['子帳',A?'A 交易員':'B 丙種'],['出金金額',money(v)],['可用上限',money(cap)]],
+        okText:'送出出金申請', swipe:true,
+        onOk:()=>{toast('出金申請已送出，待管理員放行');setTimeout(()=>overlay.remove(),700);}
+      });
+    }else{
+      openSheet({title:'入金申請確認',desc:'入金以實際到帳金額為準，管理員核對截圖後確認。',
+        recap:[['子帳','B 丙種'],['申報金額',money(v)]],okText:'送出申請',
+        onOk:()=>{toast('入金申請已送出，待管理員核對');setTimeout(()=>overlay.remove(),700);}});
+    }
+  };
+}
+
+/* =========================================================
+   更多
+   ========================================================= */
+/* =========================================================
+   會員（新模塊）：會員資料 + 帳務（依 A/B 選擇下單帳號顯示對應欄位）
+   ========================================================= */
+function renderMember(b){
+  const a=activeSub()==='A';
+  const tags = STATE.role==='A'?'<span class="idtag a">A 交易員</span>'
+            : STATE.role==='B'?'<span class="idtag b">B 丙種</span>'
+            : '<span class="idtag a">A 交易員</span><span class="idtag b">B 丙種</span>';
+  b.innerHTML=`<div class="acct-screen">
+    <!-- 會員資料 -->
+    <div class="member-hero">
+      <div class="mh-avatar">${STATE.trader.name.slice(0,1)}</div>
+      <div class="mh-info">
+        <div class="mh-name">${STATE.trader.name}　<span class="mh-alias">${STATE.trader.alias}</span></div>
+        <div class="mh-ids">${tags}</div>
+        <div class="mh-phone">+886 ${STATE.trader.phone}</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>會員資料</h3>
+      <div class="kvgrid">
+        <div class="kv"><div class="k">姓名</div><div class="v" style="font-size:16px">${STATE.trader.name}</div></div>
+        <div class="kv"><div class="k">代號</div><div class="v" style="font-size:16px">${STATE.trader.alias}</div></div>
+        <div class="kv"><div class="k">手機號碼</div><div class="v" style="font-size:16px">${STATE.trader.phone}</div></div>
+        <div class="kv"><div class="k">會員身分</div><div class="v" style="font-size:16px">${STATE.role==='AB'?'A＋B 雙身分':STATE.role==='A'?'A 交易員':'B 丙種'}</div></div>
+        <div class="kv full"><div class="k">下單帳號</div><div class="v" style="font-size:15px">${STATE.role==='AB'?acctName('A')+'　/　'+acctName('B'):acctName()}</div></div>
+      </div>
+    </div>
+
+    <!-- 帳務（依 A/B 選擇） -->
+    <div class="member-acctbar">
+      <span class="mab-title">帳務明細</span>
+      ${STATE.role==='AB'?`<div class="mab-switch">
+        <button class="${a?'on':''}" data-sa="A">A 分潤</button>
+        <button class="${!a?'on':''}" data-sa="B">B 保證金</button>
+      </div>`:`<span class="mab-tag ${a?'a':'b'}">${a?'A 分潤帳務':'B 保證金帳務'}</span>`}
+    </div>
+    <div id="member-acct">${a?accountA():accountB()}</div>
+
+    <div class="more-sec">會員相關</div>
+    <div class="more-list">
+      <div class="more-item" id="m-dw"><div class="mi-ic">💰</div><div class="mi-t">${a?'獎金出金紀錄':'出入金申請'}</div><span class="mi-c">›</span></div>
+      <div class="more-item" id="m-noti"><div class="mi-ic">🔔</div><div class="mi-t">通知中心</div><span class="mi-badge">3</span></div>
+      <div class="more-item" id="m-pw"><div class="mi-ic">👤</div><div class="mi-t">帳號安全 / 變更密碼</div><span class="mi-c">›</span></div>
+    </div>
+    <button class="btn-gold ghost" id="logout" style="margin:8px 16px 30px;width:calc(100% - 32px)">登出</button>
+  </div>`;
+  // A/B 切換
+  b.querySelectorAll('.mab-switch button').forEach(el=>el.onclick=()=>{
+    STATE.subaccount=el.dataset.sa;
+    $('#member-acct',b).innerHTML = el.dataset.sa==='A'?accountA():accountB();
+    b.querySelectorAll('.mab-switch button').forEach(x=>x.classList.toggle('on',x.dataset.sa===el.dataset.sa));
+    bindAccountActions(b);
+  });
+  bindAccountActions(b);
+  $('#m-dw',b).onclick=()=>{STATE.dwTab='deposit';openDepositWithdraw();};
+  $('#m-noti',b).onclick=()=>openNotifications();
+  $('#m-pw',b).onclick=()=>toast('（展示版）帳號安全設定');
+  $('#logout',b).onclick=()=>{
+    openSheet({title:'登出',desc:'確認要登出嗎？',okText:'登出',okClass:'sell',
+      onOk:()=>{STATE.view='login';render();}});
+  };
+}
+
+/* =========================================================
+   更多（工具/設定）— 報表與帳務已移至「會員」模塊
+   ========================================================= */
+function renderMore(b){
+  const A=activeSub()==='A';
+  // 報表（依文檔：歷史成交、已/未實現損益；期貨僅歷史成交）
+  const reports = STATE.market==='future'
+    ? [{ic:'🧾',t:'歷史成交',open:()=>openReport('hist-fut')}]
+    : [{ic:'🧾',t:'歷史成交',open:()=>openReport('hist-stock')},
+       {ic:'📈',t:'未實現損益',open:()=>openReport('unreal')},
+       {ic:'💹',t:'已實現損益',open:()=>openReport('real')}];
+  const tools=[
+    {ic:'⚡',t:'閃電下單'},
+    {ic:'🛡',t:'個人風控設定',sub:'唯讀 · 由後台維護',open:()=>openRiskSettings()},
+    {ic:'📱',t:'Telegram 通知綁定',open:()=>openTelegram()},
+    {ic:'📄',t:'交易說明與條款',open:()=>openTerms()},
+  ];
+  b.innerHTML=`
+    ${marketTabsHTML()}
+    <div class="acct-row clickable" id="more-acct"><span class="badge">${A?'A':STATE.market==='future'?'期':'證'}</span>
+      <span>${acctName()}</span>${STATE.role==='AB'?'<span class="caret">▾</span>':''}</div>
+    <div class="more-sec">交易報表</div>
+    <div class="more-grid">
+      ${reports.map((it,i)=>`<button class="more-card" data-k="r${i}">
+        <span class="mc-ic">${it.ic}</span><span class="mc-t">${it.t}</span></button>`).join('')}
+    </div>
+    <div class="more-sec">工具與設定</div>
+    <div class="more-list">
+      ${tools.map((it,i)=>`<div class="more-item" data-k="t${i}">
+        <div class="mi-ic">${it.ic}</div>
+        <div class="mi-t">${it.t}${it.sub?`<div style="font-size:12px;color:#777;margin-top:2px">${it.sub}</div>`:''}</div>
+        <span class="mi-c">›</span>
+      </div>`).join('')}
+    </div>
+    <div style="height:24px"></div>
+  `;
+  bindMarketTabs(b);
+  const ma=$('#more-acct',b);
+  if(ma && STATE.role==='AB') ma.onclick=()=>openAccountMenu();
+  b.querySelectorAll('.more-card').forEach(el=>{
+    const it=reports[+el.dataset.k.slice(1)]; el.onclick=()=>it.open();
+  });
+  b.querySelectorAll('.more-item').forEach(el=>{
+    const it=tools[+el.dataset.k.slice(1)];
+    el.onclick=()=> it.open ? it.open() : toast('（展示版）此功能為純顯示');
+  });
+}
+
+/* 個人風控設定（唯讀，由後台維護） */
+function openRiskSettings(){
+  const A=activeSub()==='A';
+  const p=PROFIT_A, m=MARGIN_B;
+  const overlay=document.createElement('div');
+  overlay.className='screen';
+  overlay.style.cssText='position:fixed;inset:0;max-width:430px;margin:0 auto;background:#000;z-index:50;display:flex;flex-direction:column;';
+  const row=(k,v,vc='')=>`<div class="kv"><div class="k">${k}</div><div class="v ${vc}" style="font-size:16px">${v}</div></div>`;
+  const body = A ? `
+    <div class="card">
+      <h3>分配本金（兩池）</h3>
+      <div class="kvgrid">
+        ${row('證券資金',money(p.secFund))}
+        ${row('期貨劃撥保證金',money(p.futMargin))}
+      </div>
+    </div>
+    <div class="card">
+      <h3>下單控管（兩池獨立）</h3>
+      <div class="kvgrid">
+        ${row('證券可下單額度',money(p.secQuota),'gold')}
+        ${row('期貨可用保證金',money(p.futAvailMargin),'gold')}
+      </div>
+      <div class="note-line">新下單金額不可超過對應池額度；兩池互不流用。</div>
+    </div>
+    <div class="card">
+      <h3>風控門檻</h3>
+      <div class="kvgrid">
+        ${row('每日損益上限（停損）','由後台設定')}
+        ${row('單檔持倉上限','由後台設定')}
+        ${row('閃電下單','全平台啟用')}
+      </div>
+    </div>` : `
+    <div class="card">
+      <h3>丙種保證金風控</h3>
+      <div class="kvgrid">
+        ${row('槓桿倍數','5 倍')}
+        ${row('可用額度上限',money(m.margin*5),'gold')}
+        ${row('最低維持門檻',money(m.invested*0.2))}
+        ${row('計息利率','萬分之四／日')}
+        ${row('扣息時點','每月底結算')}
+      </div>
+      <div class="note-line">淨值（保證金 − 累計未扣利息）低於維持門檻將觸發追繳；逾期未補將強制平倉。</div>
+    </div>`;
+  overlay.innerHTML=`
+    <div class="topnav"><span class="back" id="rs-back">‹</span>
+      <div class="nav-title">個人風控設定</div></div>
+    <div class="scroll"><div class="acct-screen">
+      <div class="readonly-banner">🔒 本頁為唯讀，風控參數由平台後台統一維護，交易員無法自行修改。</div>
+      ${body}
+      <div style="height:20px"></div>
+    </div></div>`;
+  $('#rs-back',overlay).onclick=()=>overlay.remove();
+  PHONE.appendChild(overlay);
+}
+
+/* Telegram 通知綁定 */
+function openTelegram(){
+  const overlay=document.createElement('div');
+  overlay.className='screen';
+  overlay.style.cssText='position:fixed;inset:0;max-width:430px;margin:0 auto;background:#000;z-index:50;display:flex;flex-direction:column;';
+  const bound = STATE.tgBound!==false; // 預設已綁定
+  const items=[
+    ['成交回報','委託成交即時通知'],
+    ['追繳 / 補保提醒','保證金不足、需補保時通知（B）'],
+    ['結算 / 獎金通知','分潤結算與獎金出金狀態（A）'],
+    ['系統公告','停資停券、回補日、維護公告'],
+  ];
+  const draw=()=>{
+    overlay.innerHTML=`
+      <div class="topnav"><span class="back" id="tg-back">‹</span>
+        <div class="nav-title">Telegram 通知綁定</div></div>
+      <div class="scroll"><div class="acct-screen">
+        <div class="card">
+          <h3>綁定狀態</h3>
+          <div class="tg-status ${bound?'on':'off'}">
+            <span class="tg-ic">📱</span>
+            <div class="tg-meta">
+              <div class="tg-state">${bound?'已綁定':'未綁定'}</div>
+              <div class="tg-sub">${bound?'@longying_'+STATE.trader.phone.slice(-4)+'_bot':'尚未連結 Telegram 帳號'}</div>
+            </div>
+            <span class="tg-dot ${bound?'g':'r'}"></span>
+          </div>
+          <button class="btn-gold ${bound?'ghost':''}" id="tg-toggle" style="width:100%;margin-top:14px">${bound?'解除綁定':'前往綁定'}</button>
+        </div>
+        <div class="card">
+          <h3>通知項目</h3>
+          ${items.map((it,i)=>`<div class="tg-row">
+            <div class="tg-row-t">${it[0]}<div class="tg-row-s">${it[1]}</div></div>
+            <div class="tg-switch ${bound?'on':''}" data-i="${i}"><span></span></div>
+          </div>`).join('')}
+          <div class="note-line">${bound?'通知透過官方 Bot 推送；可於上方解除綁定後停止接收。':'綁定後才會推送通知。'}</div>
+        </div>
+        <div style="height:20px"></div>
+      </div></div>`;
+    $('#tg-back',overlay).onclick=()=>overlay.remove();
+    $('#tg-toggle',overlay).onclick=()=>{
+      if(bound){ STATE.tgBound=false; toast('已解除 Telegram 綁定'); }
+      else { STATE.tgBound=true; toast('（展示版）請於 Telegram 開啟官方 Bot 完成綁定'); }
+      openTelegram(); overlay.remove();
+    };
+    overlay.querySelectorAll('.tg-switch').forEach(el=>el.onclick=()=>{
+      if(!bound){toast('請先綁定 Telegram',false);return;}
+      el.classList.toggle('on');
+    });
+  };
+  draw();
+  PHONE.appendChild(overlay);
+}
+
+/* 交易說明與條款（含融券放空限制等） */
+function openTerms(){
+  const overlay=document.createElement('div');
+  overlay.className='screen';
+  overlay.style.cssText='position:fixed;inset:0;max-width:430px;margin:0 auto;background:#000;z-index:50;display:flex;flex-direction:column;';
+  const sec=(title, items)=>`
+    <div class="terms-sec">
+      <h4>${title}</h4>
+      ${items.map(x=>`<p>${x}</p>`).join('')}
+    </div>`;
+  overlay.innerHTML=`
+    <div class="topnav"><span class="back" id="tm-back">‹</span>
+      <div class="nav-title">交易說明與條款</div></div>
+    <div class="scroll">
+      <div class="terms-wrap">
+        ${sec('一、帳戶類型', [
+          'A 交易員：使用平台分配本金操作，盈餘依高水位線結算後拆帳分潤；分配本金分為「證券資金」與「期貨劃撥保證金」兩池，下單控管獨立、互不流用。',
+          'B 丙種：採配資墊款模式，投資人提供自備保證金，平台提供槓桿並收取利息；下單透過平台券商帳戶執行。',
+        ])}
+        ${sec('二、可交易商品與類別', [
+          'A 交易員：證券可進行<b>現股、融資、融券</b>，並可進行<b>期貨</b>交易。',
+          'B 丙種：證券一律以<b>現股（配資）</b>計，<b>不分融資融券</b>；下單時<b>不可融券（不可放空）</b>，且<b>不可進行期貨</b>交易。',
+        ])}
+        ${sec('三、融券放空限制（重要）', [
+          '融券（放空）僅限 A 交易員，且為獨立部位；其參考損益方向與作多相反（標的下跌為獲利）。',
+          '依台股規定，個股於<b>平盤以下不得放空</b>（另有主管機關公告之得空清單與例外）；實際可否放空、券源是否足夠，以下單當下交易所與券商回報為準。',
+          '遇<b>除權息、停資停券、回補日</b>等期間，融券將受強制回補等限制，請留意公告。',
+          '放空具無限風險特性，標的上漲將擴大虧損，並可能觸發追繳或強制回補。',
+        ])}
+        ${sec('四、丙種保證金與風控（B）', [
+          '槓桿 5 倍：可用額度 = 自備保證金 × 5，為持有部位市值上限（買進當下控管）。',
+          '最低維持門檻 = 已投入金額 × 20%；利息為實際買入總額之萬分之四／日，於每月底結算扣息。',
+          '淨值（保證金 − 累計未扣利息）低於門檻將觸發追繳；逾期未補將進行強制平倉（逐筆人工下單）。',
+        ])}
+        ${sec('五、分潤與結算（A）', [
+          '結算只認「已實現損益」，未實現浮動損益僅供顯示、不納入結算。',
+          '採高水位線機制，總已實現損益（證券 + 期貨合併）須突破歷史最高水位，超過部分方為可分潤基數。',
+          '拆帳比例由平台後台維護，結算由平台主動觸發；獎金出金由平台統一辦理，交易員不可自行申請出金。',
+        ])}
+        ${sec('六、下單與委託', [
+          '閃電下單為點擊報價即送出委託，請審慎操作。',
+          '委託類別、ROD/IOC/FOK 等條件，以實際接入券商後之回報為準。',
+          '本介面為展示版，所有金流與券商下單均為模擬。',
+        ])}
+        <div class="terms-foot">龍英投資 · 交易員用戶端　展示版　v${nowStr().slice(0,10)}</div>
+        <div style="height:20px"></div>
+      </div>
+    </div>`;
+  $('#tm-back',overlay).onclick=()=>overlay.remove();
+  PHONE.appendChild(overlay);
+}
+
+/* 帳務總覽 overlay（保留，供其他入口使用，沿用 accountA / accountB 內容） */
+function openAccountReport(){
+  const A=activeSub()==='A';
+  const overlay=document.createElement('div');
+  overlay.className='screen';
+  overlay.style.cssText='position:fixed;inset:0;max-width:430px;margin:0 auto;background:#000;z-index:50;display:flex;flex-direction:column;';
+  const tags = STATE.role==='A'?'<span class="idtag a">A 交易員</span>'
+            : STATE.role==='B'?'<span class="idtag b">B 丙種</span>'
+            : '<span class="idtag a">A 交易員</span><span class="idtag b">B 丙種</span>';
+  const draw=()=>{
+    const a=activeSub()==='A';
+    overlay.innerHTML=`
+      <div class="topnav"><span class="back" id="ar-back">‹</span>
+        <div class="nav-title">${a?'A 分潤帳務':'B 保證金帳務'}</div></div>
+      <div class="scroll"><div class="acct-screen">
+        <div class="acct-hero"><div class="ttl">LONGYING · 帳務總覽</div>
+          <div class="who"><div class="nm">${STATE.trader.name}</div><div class="ids">${tags}</div></div></div>
+        ${STATE.role==='AB'?`<div class="acct-switch">
+          <button class="${a?'on':''}" data-sa="A">A 分潤帳戶</button>
+          <button class="${!a?'on':''}" data-sa="B">B 保證金帳戶</button></div>`:''}
+        ${a?accountA():accountB()}
+      </div></div>`;
+    $('#ar-back',overlay).onclick=()=>overlay.remove();
+    overlay.querySelectorAll('.acct-switch button').forEach(el=>el.onclick=()=>{STATE.subaccount=el.dataset.sa;draw();});
+    bindAccountActions(overlay);
+  };
+  draw();
+  PHONE.appendChild(overlay);
+}
+
+/* =========================================================
+   報表 overlay：日期區間 + 第一欄固定、其餘左右捲 + 底部合計
+   （外觀參考券商；欄位與內容依龍英文檔）
+   ========================================================= */
+const REPORTS = {
+  'hist-stock':{ title:'證券歷史成交',
+    cols:['成交日期','商品','類別','數量','單價','價金'],
+    rows:RPT_HIST_STOCK.map(r=>[r.d, r.n, {t:r.cat,tone:r.tone}, r.qty, r.px, r.amt]),
+    foot:null },
+  'hist-fut':{ title:'期貨歷史成交',
+    cols:['成交日期','商品','類別','口數','成交均價'],
+    rows:RPT_HIST_FUT.map(r=>[r.d, r.n, {t:r.cat,tone:r.tone}, r.qty, r.px]),
+    foot:null },
+  'unreal':{ title:'證券未實現損益',
+    cols:['商品','類別','數量','成本價','投資成本','帳面收入','損益','損益率'],
+    rows:RPT_UNREAL.map(r=>[r.n, {t:r.cat,tone:r.tone}, r.qty, r.cost, r.invest, r.book, {t:r.pnl,tone:'up'}, {t:r.rate,tone:'up'}]),
+    foot:`損益：<b class="up-c">${RPT_UNREAL_SUM.pnl}</b>　帳面收入：${RPT_UNREAL_SUM.book}` },
+  'real':{ title:'證券已實現損益',
+    cols:['商品','類別','數量','買進均價','賣出均價','投資成本','損益金額','報酬率','交易日期'],
+    rows:RPT_REAL.map(r=>[r.n, {t:r.cat,tone:r.tone}, r.qty, r.buy, r.sell, r.invest, {t:r.pnl,tone:'up'}, {t:r.rate,tone:'up'}, r.d]),
+    foot:`損益：<b class="up-c">${RPT_REAL_SUM.pnl}</b>　投入成本：${RPT_REAL_SUM.invest}` },
+};
+let RPT_RANGE='today';
+function openReport(key){
+  const def=REPORTS[key];
+  RPT_RANGE='today';
+  const overlay=document.createElement('div');
+  overlay.className='screen';
+  overlay.style.cssText='position:fixed;inset:0;max-width:430px;margin:0 auto;background:#000;z-index:50;display:flex;flex-direction:column;';
+  const RANGES=[['today','當日'],['d5','近五日'],['m1','近一月'],['custom','選擇區間']];
+  const draw=()=>{
+    const empty = def.rows.length===0;
+    overlay.innerHTML=`
+      <div class="topnav"><span class="back" id="rp-back">‹</span>
+        <div class="nav-title">${def.title}</div></div>
+      <div class="rp-acct"><span class="badge sm">${activeSub()==='A'?'A':STATE.market==='future'?'期':'證'}</span>
+        <span>${acctName()}</span><span class="caret">▾</span></div>
+      <div class="rp-ranges">
+        ${RANGES.map(r=>`<button class="rp-range ${RPT_RANGE===r[0]?'on':''}" data-r="${r[0]}">${r[1]}</button>`).join('')}
+      </div>
+      <div class="ts-row"><span>${nowStr()}</span><span>⋯</span></div>
+      <div class="rp-table-wrap">
+        <div class="rp-table">
+          <div class="rp-head">
+            ${def.cols.map((c,i)=>`<div class="rp-cell ${i===0?'rp-fixed head':'head'}">${c}</div>`).join('')}
+          </div>
+          ${empty ? `<div class="rp-empty"><div class="rp-empty-ic">📁</div>目前查無相關資料</div>`
+            : def.rows.map(row=>`<div class="rp-row">
+                ${row.map((cell,i)=>{
+                  const isObj = cell && typeof cell==='object';
+                  const txt = isObj?cell.t:cell;
+                  const tone = isObj?(cell.tone==='sell'?'down-c':cell.tone==='up'||cell.tone==='buy'?'up-c':''):'';
+                  return `<div class="rp-cell ${i===0?'rp-fixed':''} ${tone}">${txt}</div>`;
+                }).join('')}
+              </div>`).join('')}
+        </div>
+      </div>
+      ${def.foot?`<div class="rp-foot">${def.foot}</div>`:''}
+    `;
+    $('#rp-back',overlay).onclick=()=>overlay.remove();
+    overlay.querySelectorAll('.rp-range').forEach(el=>el.onclick=()=>{
+      RPT_RANGE=el.dataset.r;
+      if(el.dataset.r==='custom') toast('（展示版）選擇自訂區間');
+      draw();
+    });
+  };
+  draw();
+  PHONE.appendChild(overlay);
+}
+
+function openNotifications(){
+  const list=[
+    {cat:'丙種',tone:'up',t:'保證金追繳通知',d:'您的保證金淨值低於門檻，需補保 ${nf}，請於隔日 08:45 前補足。',time:'今天 08:46'},
+    {cat:'成交',tone:'',t:'委託成交',d:'台積電 2330 現賣 1 張，成交 2,250。',time:'05/21 12:01'},
+    {cat:'出入金',tone:'',t:'入金已確認',d:'您的入金 $500,000 已由管理員確認入帳。',time:'05/20 15:30'},
+  ];
+  const overlay=document.createElement('div');
+  overlay.className='screen';
+  overlay.style.cssText='position:fixed;inset:0;max-width:430px;margin:0 auto;background:#000;z-index:50;display:flex;flex-direction:column;';
+  overlay.innerHTML=`<div class="topnav"><span class="back" id="n-back">‹</span>
+    <div class="nav-title">通知中心</div></div>
+    <div class="scroll">${list.map(n=>`
+      <div class="more-item" style="align-items:flex-start">
+        <div class="mi-ic" style="background:${n.tone==='up'?'rgba(226,58,78,.15)':'#1a1a1c'}">${n.cat==='丙種'?'⚠':n.cat==='成交'?'✓':'💰'}</div>
+        <div class="mi-t"><span style="font-size:11px;color:#7fb0ff;background:rgba(91,155,240,.12);padding:1px 6px;border-radius:4px">${n.cat}</span>
+          <div style="margin-top:6px;font-weight:700;color:#fff">${n.t}</div>
+          <div style="font-size:13px;color:#9a9a9e;margin-top:4px;line-height:1.6">${n.d.replace('${nf}',money(fmtCeilWan(MARGIN_B.shortfall)))}</div>
+          <div style="font-size:12px;color:#666;margin-top:6px">${n.time}　·　系統彈窗 / Telegram</div></div>
+      </div>`).join('')}</div>`;
+  $('#n-back',overlay).onclick=()=>overlay.remove();
+  PHONE.appendChild(overlay);
+}
+
+/* ---------- 啟動 ---------- */
+render();
+</script>
+</body>
+</html>
